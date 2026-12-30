@@ -1,95 +1,186 @@
 ---
 version: alpha
 name: CineTrack
-description: Film ve dizi takibi için karanlık, afiş odaklı bir sinema arşivi; tek mor vurgu, görseller öne çıkar.
+description: Kişisel film ve dizi arşivi. Işık masasında duran kareler, yağlı kalemle konan işaretler.
 colors:
-  void: "#080808"
-  base: "#0E0E10"
-  raised: "#141416"
-  overlay: "#1C1C1F"
-  subtle: "#242428"
-  border-dim: "#1F1F23"
-  border-mid: "#2C2C32"
-  border-bright: "#3D3D45"
-  primary: "#7B5CF0"
-  primary-hover: "#5B3FBF"
-  primary-soft: "#9D7FF4"
-  primary-faint: "#BBA8F8"
-  primary-deep: "#130B2E"
-  text-pri: "#F2F2F7"
-  text-sec: "#9494A0"
-  text-muted: "#8A8A95"
-  rating: "#F5C518"
-  ok: "#34D399"
-  warn: "#FBBF24"
-  err: "#F87171"
+  primary: "#14181B"
+  paper: "#E9ECED"
+  sheet: "#F7F8F8"
+  well: "#DCE1E3"
+  ink: "#14181B"
+  ink-soft: "#3F484D"
+  ink-mute: "#566066"
+  line: "#C6CDD0"
+  mark: "#C42A17"
+  on-mark: "#FFFFFF"
+  warn: "#7A4A00"
+  dark-paper: "#0F1214"
+  dark-sheet: "#181C1F"
+  dark-well: "#22282C"
+  dark-ink: "#ECEFF0"
+  dark-ink-soft: "#BCC5CA"
+  dark-ink-mute: "#939EA5"
+  dark-line: "#2E363B"
+  dark-mark: "#FF6A52"
+  dark-warn: "#F0B45E"
 typography:
   display:
-    fontFamily: Bebas Neue
+    fontFamily: Archivo
+    fontSize: 2.75rem
+    fontWeight: 640
+    lineHeight: 1.05
+    letterSpacing: -0.025em
+  title:
+    fontFamily: Archivo
+    fontSize: 1.375rem
+    fontWeight: 640
+    lineHeight: 1.2
+    letterSpacing: -0.015em
   body:
-    fontFamily: Inter
-  mono:
-    fontFamily: JetBrains Mono
+    fontFamily: Archivo
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.6
+  edge:
+    fontFamily: Archivo
+    fontSize: 0.8125rem
+    fontWeight: 500
+    lineHeight: 1.35
 rounded:
-  sm: 6px
-  md: 10px
-  lg: 16px
-  xl: 20px
+  frame: 4px
+  control: 8px
+  panel: 12px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 40px
+  section: 64px
+components:
+  page:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+  panel:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink-soft}"
+    rounded: "{rounded.panel}"
+    padding: 20px
+  input:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: 44px
+  track:
+    backgroundColor: "{colors.well}"
+    textColor: "{colors.ink-soft}"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.control}"
+    height: 44px
+  caption:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-mute}"
+    typography: "{typography.edge}"
+  today:
+    backgroundColor: "{colors.mark}"
+    textColor: "{colors.on-mark}"
+  notice:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.warn}"
+  divider:
+    backgroundColor: "{colors.line}"
+    height: 1px
+  page-dark:
+    backgroundColor: "{colors.dark-paper}"
+    textColor: "{colors.dark-ink}"
+  panel-dark:
+    backgroundColor: "{colors.dark-sheet}"
+    textColor: "{colors.dark-ink-soft}"
+  track-dark:
+    backgroundColor: "{colors.dark-well}"
+    textColor: "{colors.dark-ink-soft}"
+  caption-dark:
+    backgroundColor: "{colors.dark-paper}"
+    textColor: "{colors.dark-ink-mute}"
+  mark-dark:
+    backgroundColor: "{colors.dark-paper}"
+    textColor: "{colors.dark-mark}"
+  notice-dark:
+    backgroundColor: "{colors.dark-sheet}"
+    textColor: "{colors.dark-warn}"
+  divider-dark:
+    backgroundColor: "{colors.dark-line}"
+    height: 1px
 ---
+
+# CineTrack
 
 ## Overview
 
-CineTrack kişisel bir sinema arşividir: izleme listesi, izlenenler, bölüm takibi, puan ve "nerede izlenir".
-Arayüzün yıldızı afiş ve sahne görselleridir; kabuk geri çekilir. Ton gece seansı: neredeyse siyah zemin,
-tek mor vurgu, büyük ve sıkışık başlıklar. Detay sayfasında yasal seçenekler (TMDB/JustWatch sağlayıcıları)
-önde durur; "Şimdi İzle" projenin kendi oynatıcısını (`/izle`) açar ve bölüm takibine bağlanır.
+CineTrack bir yayın platformu değil, bir kişinin izleme arşividir. Her ekran üç sorudan birine cevap verir:
+**ne izledim, sırada hangi bölüm var, ne zaman çıkıyor.** Afiş ekrandaki tek renkli nesnedir; arayüz onu taşıyan
+nötr zemindir.
+
+Dünya: **ışık masası.** Kareler masaya dizilir, seçilenler kırmızı yağlı kalemle işaretlenir. Kırmızı bu yüzden
+yalnız kullanıcının koyduğu işarettir: izledim, puanım, bugün.
+
+### Nasıl seçildi (2026-12-30)
+
+Bakılan gerçek ekranlar: Letterboxd, Trakt, Serializd, Simkl, Sofa Time, Queue, Moviebase (App Store ekranları ve
+açık web sayfaları). Hepsi koyu zemin ve tek canlı renk kullanıyor: yeşil/turuncu, mor, camgöbeği, sarı, pembe.
+Ortak güçlü yanları: gün numaralı günlük satırı (Letterboxd), bölüm başına tek dokunuşluk işaret ve "kaç bölüm kaldı"
+(Trakt, Simkl), tarihli yayın akışı (Sofa Time).
+
+| Yön | Fikir | Neden seçildi / elendi |
+| --- | --- | --- |
+| **Işık masası** | Açık nötr zemin, afişler baskı gibi, kırmızı el işareti, zaman şeridi | **Seçildi.** Pazarda karşılığı yok, afişi yıldız yapıyor, işaretleme eylemi doğrudan üründen geliyor |
+| Gece akışı | Koyu zemin, bölüm kuyruğu odaklı yoğun liste | İşlevsel ama Trakt ve Simkl'den ayırt edilmiyor |
+| Program dergisi | Gün gün yayın çizelgesi, tipografik ızgara | Takvime uyuyor, arşiv ve keşif ekranlarında afişi küçültüyor |
+
+Bölüm işareti, kalan sayısı ve gün numarası diğer yönlerden değil ürünün kendi işinden geldiği için korunur.
 
 ## Colors
 
-- Zemin katmanları `void → base → raised → overlay → subtle` sırasıyla yükselir; kart `raised`, açılır menü ve
-  ikincil yüzey `overlay`. Kenarlar `border-dim` (dinlenme), `border-mid` (etkileşimli), `border-bright` (vurgu).
-- Tek vurgu `primary` (mor): birincil düğme, etkin sekme, odak halkası, ilerleme. İkinci bir vurgu rengi
-  eklenmez.
-- `rating` (sarı) yalnız puan yıldızlarında ve IMDb puanında. Durum renkleri (`ok`, `warn`, `err`) yalnız
-  durum içindir; `err` ayrıca yıkıcı eylemin rengidir (silme, çıkış).
-- Metin: başlık ve gövde `text-pri`, ikincil `text-sec`, yardımcı ve etiket `text-muted`. `text-muted` en az
-  4,5:1 sağlar (axe ile ölçüldü, 2026-11-04; eski #55555F 2,7:1 idi).
+- Açık tema "ışık açık", koyu tema "ışık kapalı". Varsayılan sistem tercihidir; kullanıcı üst çubuktan değiştirir.
+  Oynatıcı her zaman koyudur.
+- `mark` yalnız kullanıcının işareti ve "bugün" içindir. Düğme dolgusu, bağlantı rengi ya da hata rengi değildir.
+- Hata ve uyarı `warn` ile, simge ve cümleyle anlatılır.
+- Birincil eylem mürekkep dolguludur. Degrade, parıltı ve cam yok; tek istisna sahne görseli üstündeki okunurluk örtüsü.
 
 ## Typography
 
-- `display` (Bebas Neue) yalnız sayfa ve bölüm başlıklarında, büyük puntoda. Türkçe büyük harf (İ, Ş, Ğ)
-  doğru yazılır; gövde metninde ve düğmede kullanılmaz.
-- `body` (Inter) her şeyin geri kalanı. Düğme metni cümle düzeninde ("Koleksiyona ekle"), büyük harf yok.
-- `mono` süre, sezon/bölüm numarası ve sayaçlarda, `tabular-nums` ile.
-- Arayüz Türkçedir; Türkçe karakterler hiçbir yerde düşürülmez ("Gecmis" değil "Geçmiş").
+Tek aile: Archivo, genişlik ekseniyle (`wdth`). Başlık ve sayılar daraltılmış (88), gövde normal (100). Alt yazılar
+(`edge`) film kenarındaki kare numarası gibi afişin altında durur: yıl, tür, puan. Sayılar `tabular-nums`. Büyük harfe
+çevrilmiş etiket kullanılmaz.
 
 ## Layout
 
-- Detay sayfaları tam genişlik sahne görseliyle açılır; altında afiş + künye + eylem satırı, sonra
-  "Türkiye'de nerede izlenir", hikâye, kadro, benzerler. Bölümler `max-w-7xl` içinde.
-- Yatay listeler (`ScrollableRow`) kaydırılır; sayfa hiçbir genişlikte yatay taşmaz (390 px dahil).
-- Mobilde gezinme alt menüye ve hamburger çekmeceye iner; eylem satırları alt alta dizilir.
+En fazla 1240 px. Bölümler çizgiyle ya da boşlukla ayrılır, kart içine kart konmaz. Afiş ızgarası 2 / 3 / 4 / 6 sütun.
+Masaüstünde üst çubuk, telefonda altta beş sekme.
 
 ## Elevation & Depth
 
-- Gölge yalnız kart kalktığında (`card-up`: mor kenar + derin gölge). Dinlenen kart düz, kenarla ayrılır.
-- Mor parıltı (`glow`) yalnız birincil eylemde. Sahne görselinin altı `fade-b` ile zemine erir.
+Yüzeyler düzdür. Gölge yalnız masanın üstünde duran şeyde: afiş (ince baskı gölgesi) ve açılan pencere.
+
+## Shapes
+
+Afiş ve kare 4 px, denetimler 8 px, paneller 12 px. Hap biçimi yok.
 
 ## Components
 
-- **Birincil düğme:** `primary` zemin, beyaz metin, `rounded-xl`; sayfada bir tane.
-- **İkincil düğme:** saydam zemin, `border-mid`, hover'da `overlay`.
-- **Puan seçici:** 10 yıldız; mobilde küçülür, satıra sığar. Klavye odağı mor halkayla görünür.
-- **Sağlayıcı rozeti:** logo + ad, `overlay` zemin; grup başlığı (Abonelik, Kiralık, Satın al) küçük büyük
-  harf etiket. Bölüm her zaman görünür; veri yoksa bunu söyler ve JustWatch/TMDB atfını taşır.
-- **Boş durum:** ikon + başlık + tek cümle + eylem ("Keşfet'e git").
-- **Yerel veri paneli:** yerel modda profilde; yedek indirme ve iki adımlı silme.
+- **Zaman şeridi (imza):** ana sayfada bir ay geri, bir ay ileri. Solda izlenenler, sağda çıkacaklar, ortada kırmızı
+  "bugün" çizgisi. Boş günler ince çentiğe iner.
+- **İşaret:** izlenen yapımın afişinde elle çizilmiş kırmızı tik. **Puanım:** elle daire içine alınmış sayı.
+  TMDB puanı düz metindir; ikisi karışmaz.
+- **Sırada satırı:** bölüm karesi, sıradaki bölüm, kaç bölüm kaldığı, tek dokunuşla "izledim". İşaret geri alınabilir.
+- **Sezon şeridi:** her bölüm bir kare; dolu izlendi, boş izlenmedi, kesikli yayınlanmadı.
 
 ## Do's and Don'ts
 
-- Do: görseli büyük, metni az tut; puanı ve süreyi sayı olarak, eş aralıklı göster.
-- Do: yasal izleme seçeneklerini ön plana çıkar; atfı gizleme.
-- Don't: ikinci bir vurgu rengi, gradyan metin, büyük harf düğme metni.
-- Oynatıcı (`/izle`) projenin parçasıdır, proje sahibinin kararıyla kalır (2026-11-01). Yasal seçenekler yine önde gösterilir.
-- Don't: yeni kodda `tailwind.config.ts`'teki "eski adlar" bloğunu kullanmak; o blok yalnız eski bileşenler içindir.
-- Don't: `focus:outline-none` ile odak halkasını kaldırıp yerine bir şey koymamak.
+- Ekran başlığı durumu cümleyle söyler ("Sırada 3 bölüm var"), sayfa adını değil.
+- Dokunmatikte görünmeyen eylem olmaz; hedef en az 44 px (yoğun satırda 40).
+- Yıkıcı eylem adını söyler ve ya onay ister ya da geri alınır.
+- Hareket: 120–220 ms, yalnız opaklık ve dönüşüm. İşaret çizilerek gelir. `prefers-reduced-motion` hepsini kapatır.
+- Yayın platformu kalıbı kullanma: tam ekran kahraman, otomatik dönen vitrin, "şimdi izle" baskısı.

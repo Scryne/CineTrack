@@ -105,7 +105,7 @@ describe("puanlar, etiketler, listeler, profil", () => {
         expect(loaded).toMatchObject({ name: "Hafta sonu", description: "Uzun filmler" });
         expect(loaded.items.map((i: { id: string }) => i.id).sort()).toEqual(["27205", "603"]);
 
-        await db.removeFromCustomList(listId, "603");
+        await db.removeFromCustomList(listId, "603", "film");
         expect((await db.getCustomLists())[0].items).toHaveLength(1);
 
         await db.deleteCustomList(listId);

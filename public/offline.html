@@ -1,41 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bağlantı Yok | CineTrack</title>
-  <style>
-    body {
-      background-color: #0f0f0f;
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      text-align: center;
-      padding: 20px;
-    }
-    h1 {
-      color: #e50914;
-      font-size: 2.5rem;
-      margin-bottom: 15px;
-    }
-    p {
-      color: #a3a3a3;
-      font-size: 1.2rem;
-    }
-    .icon {
-      font-size: 4rem;
-      margin-bottom: 20px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bağlantı yok · CineTrack</title>
+<style>
+:root{color-scheme:light dark;--p:#E9ECED;--i:#14181B;--s:#3F484D}
+@media (prefers-color-scheme:dark){:root{--p:#0F1214;--i:#ECEFF0;--s:#BCC5CA}}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;background:var(--p);color:var(--i);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.5rem}
+h1{font-size:2rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .75rem}
+p{color:var(--s);margin:0 0 1.5rem}
+button{height:2.75rem;padding:0 1rem;border:0;border-radius:8px;background:var(--i);color:var(--p);font:600 1rem system-ui,sans-serif;cursor:pointer}
+</style>
 </head>
 <body>
-  <div class="icon">🎬❌</div>
-  <h1>İnternet Bağlantınız Yok</h1>
-  <p>CineTrack'i kullanmaya devam etmek için lütfen internet bağlantınızı kontrol edip tekrar deneyin.</p>
+<main>
+<h1>İnternet bağlantın yok.</h1>
+<p>Film bilgileri TMDB’den geldiği için sayfa açılamadı. Arşivin bu tarayıcıda duruyor; bağlantı gelince kaldığın yerden sürer.</p>
+<button onclick="location.reload()">Yeniden dene</button>
+</main>
 </body>
 </html>

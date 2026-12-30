@@ -1,52 +1,19 @@
-"use client";
+'use client'
+import { useEffect } from 'react'
+import { House, RotateCw } from 'lucide-react'
+import { logger } from '@/lib/logger'
+import { Button, ButtonLink } from '@/components/ui/Button'
 
-import Link from "next/link";
-import { logger } from "@/lib/logger";
-
-export default function Error({
-    error,
-    reset,
-}: {
-    error: Error & { digest?: string };
-    reset: () => void;
-}) {
-    logger.error("Global error boundary", error);
-
+export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+    useEffect(() => logger.error('Sayfa çizilemedi', error), [error])
     return (
-        <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
-            <div className="w-20 h-20 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-6">
-                <svg
-                    className="w-10 h-10 text-red-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"
-                    />
-                </svg>
-            </div>
-            <h2 className="text-2xl font-bold text-text-primary mb-2">Bir şeyler ters gitti</h2>
-            <p className="text-text-secondary mb-6 max-w-md">
-                {error.message || "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."}
-            </p>
-            <div className="flex gap-3">
-                <button
-                    onClick={reset}
-                    className="px-6 py-3 bg-purple hover:bg-purple-light text-white rounded-xl font-medium transition-colors shadow-lg shadow-purple/25"
-                >
-                    Tekrar Dene
-                </button>
-                <Link
-                    href="/"
-                    className="px-6 py-3 bg-bg-card border border-border hover:border-purple/50 text-text-primary rounded-xl font-medium transition-colors"
-                >
-                    Ana Sayfaya Dön
-                </Link>
+        <div role="alert" className="page py-16">
+            <h1 className="display">Bu sayfa açılamadı.</h1>
+            <p className="mt-3 max-w-prose text-ink-soft">Beklenmeyen bir hata oldu. Kayıtların etkilenmedi; yeniden denemek çoğu zaman yeter.</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+                <Button variant="primary" icon={RotateCw} onClick={reset}>Yeniden dene</Button>
+                <ButtonLink icon={House} href="/">Bugün’e dön</ButtonLink>
             </div>
         </div>
-    );
+    )
 }

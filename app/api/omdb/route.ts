@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createLimiter, guard } from '@/lib/rateLimit';
 
 /**
  * OMDB (IMDb, Rotten Tomatoes, Metacritic puanları) sunucu üzerinden çağrılır: anahtar tarayıcıya
@@ -6,10 +7,11 @@ import { NextRequest, NextResponse } from 'next/server';
  * sayfada bir ağ hatası düşmez. Yanıt yoksa puan kutusu yalnız TMDB puanını gösterir.
  */
 const OMDB_BASE = 'https://www.omdbapi.com';
-const OMDB_KEY = process.env.OMDB_API_KEY ?? process.env.NEXT_PUBLIC_OMDB_KEY;
+const OMDB_KEY = process.env.OMDB_API_KEY || process.env.NEXT_PUBLIC_OMDB_KEY;
 const FETCH_TIMEOUT_MS = 4000;
 const DISABLE_MS = 60 * 60 * 1000;
 let disabledUntil = 0;
+const limiter = createLimiter(60, 60_000);
 
 type OMDBResponse = {
     Response: 'True' | 'False';
@@ -19,6 +21,8 @@ type OMDBResponse = {
 };
 
 export async function GET(request: NextRequest) {
+    const blocked = guard(request.headers, limiter);
+    if (blocked) return blocked;
     const imdbId = new URL(request.url).searchParams.get('i') ?? '';
     if (!/^tt\d{5,10}$/.test(imdbId)) {
         return NextResponse.json({ error: 'Geçersiz IMDb kimliği' }, { status: 400 });

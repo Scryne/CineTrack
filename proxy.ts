@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isLocalMode } from '@/lib/dataMode'
+import { isProtectedPath } from '@/lib/routes'
 
 // Next 16: middleware dosyası ve fonksiyonu "proxy" adını aldı.
 export async function proxy(req: NextRequest) {
@@ -44,15 +45,7 @@ export async function proxy(req: NextRequest) {
         data: { user },
     } = await supabase.auth.getUser()
 
-    // Korumalı rotalar — giriş yapılmamışsa /auth'a yönlendir
-    const protectedRoutes = [
-        '/koleksiyon', '/dizilerim', '/gecmis',
-        '/profil', '/oneriler',
-        '/listeler', '/izle'
-    ]
-
-    // Check if the route requires authentication
-    const isProtectedRoute = protectedRoutes.some(route => req.nextUrl.pathname.startsWith(route))
+    const isProtectedRoute = isProtectedPath(req.nextUrl.pathname)
 
     // Redirect to login if unauthenticated user tries to access a protected route
     if (isProtectedRoute && !user) {
@@ -68,5 +61,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
+    // Statik dosyalar (simge, manifest, sw.js) oturum denetiminden geçmez.
+    matcher: ['/((?!_next/static|_next/image|api|.*\\.[a-z0-9]+$).*)'],
 }

@@ -1,25 +1,23 @@
 {
-    "name": "CineTrack",
-    "short_name": "CineTrack",
-    "description": "Film ve dizi takip uygulaması",
-    "theme_color": "#7B5CF0",
-    "background_color": "#0D0D0F",
-    "display": "standalone",
-    "orientation": "portrait-primary",
-    "start_url": "/",
-    "scope": "/",
-    "icons": [
-        {
-            "src": "/icons/icon-192x192.svg",
-            "sizes": "192x192",
-            "type": "image/svg+xml",
-            "purpose": "any"
-        },
-        {
-            "src": "/icons/icon-512x512.svg",
-            "sizes": "512x512",
-            "type": "image/svg+xml",
-            "purpose": "any maskable"
-        }
-    ]
+  "id": "/",
+  "name": "CineTrack: film ve dizi arşivin",
+  "short_name": "CineTrack",
+  "description": "Ne izledin, sırada hangi bölüm var, ne zaman çıkıyor.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#E9ECED",
+  "theme_color": "#E9ECED",
+  "categories": ["entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Takvim", "url": "/takvim" },
+    { "name": "Koleksiyon", "url": "/koleksiyon" }
+  ]
 }

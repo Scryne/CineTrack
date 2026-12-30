@@ -2,132 +2,183 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+/* Değerlerin kaynağı DESIGN.md. Işık açık (açık tema) ve ışık kapalı (koyu tema). */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --paper: 233 236 237;
+  --sheet: 247 248 248;
+  --well: 220 225 227;
+  --line: 198 205 208;
+  --ink: 20 24 27;
+  --ink-soft: 63 72 77;
+  --ink-mute: 86 96 102;
+  --mark: 196 42 23;
+  --on-mark: 255 255 255;
+  --warn: 122 74 0;
+}
 
-  html {
-    scroll-behavior: smooth;
-  }
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: 15 18 20;
+  --sheet: 24 28 31;
+  --well: 34 40 44;
+  --line: 46 54 59;
+  --ink: 236 239 240;
+  --ink-soft: 188 197 202;
+  --ink-mute: 147 158 165;
+  --mark: 255 106 82;
+  --on-mark: 15 18 20;
+  --warn: 240 180 94;
+}
 
-  body {
-    background-color: #080808;
-    color: #F2F2F7;
-    font-family: var(--font-inter), sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: #0E0E10;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #2C2C32;
-    border-radius: 99px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #7B5CF0;
-  }
-
-  /* Selection */
-  ::selection {
-    background: rgba(123, 92, 240, .35);
-    color: #fff;
-  }
-
-  /* Hide scrollbar utility */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .no-scrollbar,
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Dar liste kaydırması: bölüm ve kaynak seçicileri */
-  .custom-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: #2C2C32 transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: 15 18 20;
+    --sheet: 24 28 31;
+    --well: 34 40 44;
+    --line: 46 54 59;
+    --ink: 236 239 240;
+    --ink-soft: 188 197 202;
+    --ink-mute: 147 158 165;
+    --mark: 255 106 82;
+    --on-mark: 15 18 20;
+    --warn: 240 180 94;
   }
 }
 
-@layer utilities {
-  /* Bebas Neue tek ağırlıklı: tarayıcının sahte kalınlaştırması harfleri bulandırıyor. */
-  .font-display {
-    font-synthesis: none;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 88%;
+    font-weight: 640;
+    text-wrap: balance;
+  }
+  button,
+  a,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--mark) / 0.25);
   }
 }
 
 @layer components {
-
-  /* Shimmer skeleton */
-  .skeleton,
-  .skeleton-shimmer {
-    @apply bg-overlay rounded-md;
-    background-image: linear-gradient(90deg,
-        transparent 0%,
-        rgba(255, 255, 255, .04) 50%,
-        transparent 100%);
-    background-size: 600px 100%;
-    animation: shimmer 1.6s infinite linear;
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
-
-  /* Takvimde bugünün yayın noktası */
-  .calendar-pulse {
-    @apply animate-subtle-pulse;
+  .display {
+    font-size: clamp(1.75rem, 1.2rem + 2.1vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
   }
-
-  /* Section accent line */
-  .section-line {
-    @apply w-[3px] h-6 bg-purple-500 rounded-full flex-shrink-0;
+  .edge {
+    @apply text-edge font-medium tabular-nums text-ink-mute;
   }
-
-  /* Horizontal scroll container */
-  .h-scroll {
-    @apply flex gap-3 overflow-x-auto pb-2 no-scrollbar;
+  .condensed {
+    font-stretch: 88%;
   }
-
-  /* Poster card base */
-  .poster-card {
-    @apply relative flex-shrink-0 overflow-hidden rounded-lg cursor-pointer;
-    aspect-ratio: 2/3;
+  .field {
+    @apply h-11 w-full rounded-control border border-line bg-sheet px-3 text-base text-ink placeholder:text-ink-mute;
+  }
+  select.field {
+    @apply appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-frame bg-well;
+  }
+  /* Yatay kayan satır: kaydırma çubuğu gizli, kenarda taşan içerik kendini belli eder. */
+  .scroller {
+    @apply relative flex overflow-x-auto overscroll-x-contain;
+    scrollbar-width: none;
+  }
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+  /* Yayınlanmamış bölüm: kesikli çerçeve. */
+  .unaired {
+    border: 1px dashed rgb(var(--ink-mute) / 0.7);
   }
 }
 
-.modal-backdrop {
-  background: rgba(8, 8, 8, 0.72);
-  backdrop-filter: blur(4px);
+/* Yağlı kalem: işaret elle çizilir gibi gelir. */
+.pencil path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: pencil 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pencil-line {
+  animation: pencil-line 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes pencil-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pencil {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+dialog {
+  animation: open 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+dialog::backdrop {
+  background: rgb(8 10 12 / 0.6);
+  animation: fade 180ms ease-out;
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Bildirim, telefonda alt menünün üstünde durur. */
+@media (max-width: 1023px) {
+  .toaster {
+    bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

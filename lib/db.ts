@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
 import type { User } from '@supabase/supabase-js'
+import { imagePath } from '@/lib/images'
 
 // ============ AUTH HELPER ============
 // Parallel olarak çağrılan db fonksiyonlarının hepsinin ayrı ayrı
@@ -41,7 +42,7 @@ export async function addToWatchlist(item: {
     id: string
     type: 'film' | 'dizi'
     title: string
-    posterPath: string
+    posterPath: string | null
     addedAt?: string
 }) {
     const supabase = createClient()
@@ -55,7 +56,8 @@ export async function addToWatchlist(item: {
             tmdb_id: item.id,
             type: item.type,
             title: item.title,
-            poster_path: item.posterPath,
+            poster_path: imagePath(item.posterPath),
+            ...(item.addedAt ? { added_at: item.addedAt } : {}),
         }, { onConflict: 'user_id,tmdb_id,type' })
         .select()
         .single()
@@ -99,7 +101,7 @@ export async function getWatchlist(): Promise<WatchlistItem[]> {
         tmdbId: d.tmdb_id,
         type: d.type as any,
         title: d.title,
-        posterPath: d.poster_path,
+        posterPath: imagePath(d.poster_path),
         addedAt: d.added_at || new Date().toISOString(),
     }))
 }
@@ -153,7 +155,8 @@ export async function addToWatched(item: {
             tmdb_id: item.id,
             type: item.type,
             title: item.title,
-            poster_path: item.posterPath,
+            poster_path: imagePath(item.posterPath),
+            ...(item.watchedAt ? { watched_at: item.watchedAt } : {}),
         }, { onConflict: 'user_id,tmdb_id,type' })
         .select()
         .single();
@@ -204,7 +207,7 @@ export async function getWatched(): Promise<WatchedItem[]> {
         tmdbId: d.tmdb_id,
         type: d.type as any,
         title: d.title,
-        posterPath: d.poster_path,
+        posterPath: imagePath(d.poster_path),
         watchedAt: d.watched_at ? String(d.watched_at) : new Date().toISOString(),
     }));
 }
@@ -289,6 +292,7 @@ export type SeriesSeasonSummary = {
 };
 
 type EpisodeInsert = {
+    watched_at?: string;
     user_id: string;
     series_id: string;
     season_number: number;
@@ -375,45 +379,48 @@ export async function removeAllEpisodesWatched(
     if (error) throw error
 }
 
-export async function getWatchedEpisodes(seriesId: string): Promise<WatchedEpisode[]> {
+// PostgREST tek yanıtta en çok 1.000 satır döndürür; uzun arşiv (ve uzun dizi) sayfa sayfa okunur.
+const PAGE_SIZE = 1000
+
+async function fetchEpisodes(seriesId?: string): Promise<WatchedEpisode[]> {
     const supabase = createClient()
     const user = await getAuthUser()
     if (!user) return []
 
-    const { data, error } = await supabase
-        .from('episodes')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('series_id', seriesId)
-
-    if (error) throw error
-    return (data || []).map(d => ({
-        id: d.id,
-        seriesId: d.series_id,
-        seasonNumber: d.season_number,
-        episodeNumber: d.episode_number,
-        watchedAt: d.watched_at ? String(d.watched_at) : new Date().toISOString()
-    }))
+    const rows: WatchedEpisode[] = []
+    for (let from = 0; ; from += PAGE_SIZE) {
+        let query = supabase.from('episodes').select('*').eq('user_id', user.id)
+        if (seriesId !== undefined) query = query.eq('series_id', seriesId)
+        const { data, error } = await query.order('id', { ascending: true }).range(from, from + PAGE_SIZE - 1)
+        if (error) throw error
+        for (const d of data ?? []) {
+            rows.push({
+                id: d.id,
+                seriesId: d.series_id,
+                seasonNumber: d.season_number,
+                episodeNumber: d.episode_number,
+                watchedAt: d.watched_at ? String(d.watched_at) : new Date(0).toISOString(),
+            })
+        }
+        if ((data ?? []).length < PAGE_SIZE) return rows
+    }
 }
 
-export async function getAllWatchedEpisodes(): Promise<WatchedEpisode[]> {
-    const supabase = createClient();
-    const user = await getAuthUser();
-    if (!user) return [];
+export const getWatchedEpisodes = (seriesId: string) => fetchEpisodes(seriesId)
+export const getAllWatchedEpisodes = () => fetchEpisodes()
 
-    const { data, error } = await supabase
-        .from('episodes')
-        .select('*')
-        .eq('user_id', user.id);
-
-    if (error) throw error;
-    return (data || []).map(d => ({
-        id: d.id,
-        seriesId: d.series_id,
-        seasonNumber: d.season_number,
-        episodeNumber: d.episode_number,
-        watchedAt: d.watched_at ? String(d.watched_at) : new Date().toISOString()
-    }))
+/** Farklı sezonlardan bölümleri tek seferde izlendi işaretler. Zaten işaretli olanın tarihi değişmez. */
+export async function markEpisodesWatched(seriesId: string, episodes: { seasonNumber: number; episodeNumber: number; watchedAt?: string }[]) {
+    const user = await getAuthUser()
+    if (!user) return
+    await upsertEpisodesChunked(episodes.map((e) => ({
+        user_id: user.id,
+        series_id: seriesId,
+        season_number: e.seasonNumber,
+        episode_number: e.episodeNumber,
+        // Geri almada eski izleme tarihi korunur.
+        ...(e.watchedAt ? { watched_at: e.watchedAt } : {}),
+    })))
 }
 
 export async function isEpisodeWatched(
@@ -452,7 +459,7 @@ export type RatingItem = {
     ratedAt: string;
 };
 
-export async function addRating(id: string, type: "film" | "dizi", rating: number, title?: string, posterPath?: string) {
+export async function addRating(id: string, type: "film" | "dizi", rating: number, title: string, posterPath?: string | null) {
     const supabase = createClient();
     const user = await getAuthUser();
     if (!user) return null;
@@ -464,8 +471,9 @@ export async function addRating(id: string, type: "film" | "dizi", rating: numbe
             tmdb_id: id,
             type,
             rating,
-            title: title || "Unknown Title",
-            poster_path: posterPath || null
+            title,
+            rated_at: new Date().toISOString(),
+            poster_path: imagePath(posterPath)
         }, { onConflict: 'user_id,tmdb_id,type' })
         .select()
         .single();
@@ -508,16 +516,13 @@ export async function getAllRatings(): Promise<RatingItem[]> {
         .eq('user_id', user.id)
         .order('rated_at', { ascending: false });
 
-    if (error) {
-        logger.error('getAllRatings error:', error);
-        return [];
-    }
+    if (error) throw error;
     return (data || []).map(d => ({
         id: d.tmdb_id,
         tmdbId: d.tmdb_id,
         type: d.type as any,
         title: d.title,
-        posterPath: d.poster_path,
+        posterPath: imagePath(d.poster_path),
         rating: d.rating || 0,
         ratedAt: d.rated_at || new Date().toISOString()
     }))
@@ -543,7 +548,7 @@ export type WatchProgress = {
     tmdbId: string;
     type: "film" | "dizi";
     title: string;
-    posterPath: string;
+    posterPath: string | null;
     backdropPath?: string;
     progress?: number;
     timeSpentSeconds?: number;
@@ -568,8 +573,9 @@ export async function saveWatchProgress(progress: WatchProgress) {
             tmdb_id: progress.tmdbId,
             type: progress.type,
             title: progress.title,
-            poster_path: progress.posterPath,
-            backdrop_path: progress.backdropPath,
+            updated_at: progress.updatedAt,
+            poster_path: imagePath(progress.posterPath),
+            backdrop_path: imagePath(progress.backdropPath),
             progress: progress.timeSpentSeconds || progress.progress || 0,
             duration: progress.duration || 0,
             season_number: progress.season,
@@ -593,13 +599,13 @@ function mapToProgress(d: any): WatchProgress {
         tmdbId: d.tmdb_id,
         type: d.type as any,
         title: d.title,
-        posterPath: d.poster_path,
-        backdropPath: d.backdrop_path || undefined,
+        posterPath: imagePath(d.poster_path),
+        backdropPath: imagePath(d.backdrop_path) ?? undefined,
         progress: d.progress,
         timeSpentSeconds: d.progress,
         duration: d.duration,
-        season: d.season_number || undefined,
-        episode: d.episode_number || undefined,
+        season: d.season_number ?? undefined,
+        episode: d.episode_number ?? undefined,
         episodeTitle: d.episode_title || undefined,
         totalEpisodes: d.total_episodes || undefined,
         watchedEpisodes: d.watched_episodes || undefined,
@@ -786,7 +792,7 @@ export async function getCustomLists() {
             tmdbId: item.tmdb_id,
             type: item.type,
             title: item.title,
-            posterPath: item.poster_path,
+            posterPath: imagePath(item.poster_path),
             addedAt: item.added_at
         }))
     })) ?? [];
@@ -835,11 +841,23 @@ export async function addToCustomList(listId: string, item: {
     id: string;
     type: "film" | "dizi";
     title: string;
-    posterPath: string;
+    posterPath: string | null;
 }) {
     const supabase = createClient();
     const user = await getAuthUser();
     if (!user) return;
+
+    // Veritabanında bu üçlü için benzersizlik kısıtı yok; aynı yapım ikinci kez eklenmez.
+    const { data: existing, error: readError } = await supabase
+        .from('custom_list_items')
+        .select('id')
+        .eq('list_id', listId)
+        .eq('user_id', user.id)
+        .eq('tmdb_id', item.id)
+        .eq('type', item.type)
+        .limit(1);
+    if (readError) throw readError;
+    if (existing?.length) return;
 
     const { error } = await supabase
         .from('custom_list_items')
@@ -849,13 +867,13 @@ export async function addToCustomList(listId: string, item: {
             tmdb_id: item.id,
             type: item.type,
             title: item.title,
-            poster_path: item.posterPath,
+            poster_path: imagePath(item.posterPath),
         });
 
     if (error) throw error;
 }
 
-export async function removeFromCustomList(listId: string, tmdbId: string) {
+export async function removeFromCustomList(listId: string, tmdbId: string, type: "film" | "dizi") {
     const supabase = createClient();
     const user = await getAuthUser();
     if (!user) return;
@@ -865,6 +883,7 @@ export async function removeFromCustomList(listId: string, tmdbId: string) {
         .delete()
         .eq('list_id', listId)
         .eq('tmdb_id', tmdbId)
+        .eq('type', type)
         .eq('user_id', user.id);
 
     if (error) throw error;

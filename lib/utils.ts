@@ -13,3 +13,6 @@ export function cn(...inputs: ClassValue[]): string {
 export function startLoad(load: () => unknown): void {
     void Promise.resolve().then(load);
 }
+
+/** Karşılaştırma için sadeleştirir: "Inception", "INCEPTION" ve "inception" aynı sayılır (Türkçe I/ı, İ/i dahil). */
+export const fold = (text: string) => text.trim().toLocaleLowerCase('tr').replace(/ı/g, 'i')

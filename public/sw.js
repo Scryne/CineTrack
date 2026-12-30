@@ -1,62 +1,46 @@
-self.addEventListener('install', () => {
-    self.skipWaiting();
+/* CineTrack service worker: bağlantı yokken çevrimdışı sayfası ve bildirime tıklama.
+   Zamanlama burada yapılmaz: tarayıcı boşta kalan işçiyi kapatır, setTimeout kaybolur (bkz. lib/notifications.ts). */
+const CACHE = 'cinetrack-v2';
+const OFFLINE = '/offline.html';
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches
+            .open(CACHE)
+            .then((cache) => cache.add(new Request(OFFLINE, { cache: 'reload' })))
+            .then(() => self.skipWaiting())
+    );
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(clients.claim());
+    event.waitUntil(
+        caches
+            .keys()
+            .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+            .then(() => self.clients.claim())
+    );
 });
 
-// Zamanlanan timeout ID'lerini takip et
-const scheduledTimeouts = [];
-
-// Mesaj dinleyici — ana uygulamadan mesaj alır
-self.addEventListener('message', (event) => {
-    if (event.data?.type === 'SCHEDULE_NOTIFICATION') {
-        const { title, body, scheduledTime, icon, url } = event.data.payload;
-        const delay = new Date(scheduledTime).getTime() - Date.now();
-
-        if (delay > 0) {
-            const timeoutId = setTimeout(() => {
-                self.registration.showNotification(title, {
-                    body,
-                    icon: icon || '/icons/icon-192x192.png',
-                    badge: '/icons/icon-192x192.png',
-                    vibrate: [200, 100, 200],
-                    data: { url: url || '/' },
-                    actions: [
-                        { action: 'open', title: 'Aç' },
-                        { action: 'dismiss', title: 'Kapat' }
-                    ]
-                });
-            }, delay);
-            scheduledTimeouts.push(timeoutId);
-        }
-    }
-
-    if (event.data?.type === 'CANCEL_NOTIFICATIONS') {
-        scheduledTimeouts.forEach(clearTimeout);
-        scheduledTimeouts.length = 0;
-    }
+self.addEventListener('fetch', (event) => {
+    if (event.request.mode !== 'navigate') return;
+    event.respondWith(
+        fetch(event.request).catch(async () => (await caches.match(OFFLINE)) || Response.error())
+    );
 });
 
-// Bildirime tıklanınca
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-
-    if (event.action === 'dismiss') return;
-
-    const url = event.notification.data?.url || '/';
-
+    const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
     event.waitUntil(
-        clients.matchAll({ type: 'window' }).then((clientList) => {
-            for (const client of clientList) {
-                if (client.url === url && 'focus' in client) {
-                    return client.focus();
-                }
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+            const same = windows.find((w) => w.url === target);
+            if (same) return same.focus();
+            const any = windows[0];
+            if (any) {
+                await any.focus();
+                return any.navigate(target).catch(() => self.clients.openWindow(target));
             }
-            if (clients.openWindow) {
-                return clients.openWindow(url);
-            }
+            return self.clients.openWindow(target);
         })
     );
 });

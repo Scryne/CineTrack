@@ -1,0 +1,185 @@
+'use client'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState, type ReactNode } from 'react'
+import { ExternalLink, Play } from 'lucide-react'
+import type { MediaRef, MediaType } from '@/types'
+import { getRatings } from '@/lib/omdb'
+import { getWatchProviders, type TMDBCastMember, type TMDBVideo, type TMDBWatchProvider } from '@/lib/tmdb'
+import { useAsync } from '@/hooks/useAsync'
+import { ErrorState, PageLoading } from '@/components/ui/Feedback'
+import { ButtonLink } from '@/components/ui/Button'
+import { Row, RowItem } from '@/components/ui/Row'
+import { describeError } from '@/lib/errors'
+import { TmdbError } from '@/lib/tmdb'
+import { formatScore } from './Marks'
+import { Poster, Still } from './Poster'
+
+export const MetaLine = ({ parts }: { parts: (string | null | undefined | false)[] }) => (
+    <p className="mt-3 text-ink-soft tabular-nums">{parts.filter(Boolean).join(' · ')}</p>
+)
+
+/** Yapım künyesinin başı: büyük baskı ve yanında bilgiler. */
+export function DetailHead({ item, original, tagline, children }: { item: MediaRef; original?: string; tagline?: string | null; children: ReactNode }) {
+    return (
+        <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-rows-[auto_1fr] sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-x-12">
+            <Poster path={item.posterPath} title={item.title} sizes="(min-width: 1024px) 304px, (min-width: 640px) 208px, 120px" priority className="self-start sm:row-span-2" />
+            <div className="min-w-0 self-end sm:self-start">
+                <h1 className="display [overflow-wrap:anywhere]">{item.title}</h1>
+                {original && original !== item.title && <p className="mt-1.5 text-ink-mute">{original}</p>}
+                {tagline && <p className="mt-2 hidden max-w-prose text-lg text-ink-soft sm:block">{tagline}</p>}
+            </div>
+            <div className="col-span-2 min-w-0 sm:col-span-1 sm:-mt-3">{children}</div>
+        </div>
+    )
+}
+
+/** Dış puanlar. OMDB gelmezse yalnız TMDB görünür; boş kutu ya da hata yok. */
+export function Scores({ average, votes, imdbId }: { average: number; votes: number; imdbId?: string | null }) {
+    const { data } = useAsync(imdbId ? `omdb:${imdbId}` : null, () => getRatings(imdbId!))
+    const known = (v?: string | null) => (v && v !== 'N/A' ? v : null)
+    const rows = [
+        { name: 'TMDB', value: votes > 0 ? formatScore(average) : null },
+        { name: 'IMDb', value: known(data?.imdbRating)?.replace('.', ',') },
+        { name: 'Rotten Tomatoes', value: known(data?.rottenTomatoes)?.replace(/^(\d+)%$/, '%$1') },
+        { name: 'Metacritic', value: known(data?.metacritic) },
+    ].filter((r) => r.value)
+    if (!rows.length) return <p className="mt-4 text-sm text-ink-mute">Henüz puan verilmemiş.</p>
+    return (
+        <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+            {rows.map((r) => (
+                <div key={r.name} className="flex items-baseline gap-1.5">
+                    <dd className="condensed order-first text-2xl font-bold tabular-nums tracking-tight">{r.value}</dd>
+                    <dt className="text-sm text-ink-mute">{r.name}</dt>
+                </div>
+            ))}
+        </dl>
+    )
+}
+
+export function Facts({ rows }: { rows: [string, string | null | undefined][] }) {
+    return (
+        <dl className="divide-y divide-line border-y border-line">
+            {rows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-6 py-2.5">
+                    <dt className="text-ink-mute">{k}</dt>
+                    <dd className="text-right font-medium tabular-nums">{v}</dd>
+                </div>
+            ))}
+        </dl>
+    )
+}
+
+export function Providers({ id, type }: { id: string; type: MediaType }) {
+    const { data, error, loading, reload } = useAsync(`nerede:${type}:${id}`, () => getWatchProviders(id, type))
+    const groups: [string, TMDBWatchProvider[] | undefined][] = [
+        ['Abonelik', data?.flatrate],
+        ['Kirala', data?.rent],
+        ['Satın al', data?.buy],
+    ]
+    const any = groups.some(([, g]) => g?.length)
+    return (
+        <section aria-labelledby="nerede">
+            <h2 id="nerede" className="text-title">Türkiye’de nerede</h2>
+            {loading ? (
+                <div className="skeleton mt-3 h-12 w-56" />
+            ) : error ? (
+                <p className="mt-2 text-sm text-warn">
+                    Platform bilgisi gelmedi. <button type="button" onClick={reload} className="min-h-10 font-semibold underline underline-offset-4">Yeniden dene</button>
+                </p>
+            ) : !any ? (
+                <p className="mt-2 text-ink-soft">Türkiye’de yayınlayan bir platform kayıtlı değil.</p>
+            ) : (
+                <div className="mt-3 flex flex-col gap-4">
+                    {groups.map(([label, list]) =>
+                        list?.length ? (
+                            <div key={label}>
+                                <h3 className="text-sm font-medium text-ink-mute">{label}</h3>
+                                <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-2">
+                                    {list.map((p) => (
+                                        <li key={p.provider_id} className="flex items-center gap-2 font-medium">
+                                            {p.logo_path && <Image src={p.logo_path} alt="" width={36} height={36} className="size-9 rounded-control" />}
+                                            {p.provider_name}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ) : null
+                    )}
+                    {data?.link && (
+                        <a href={data.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+                            Bütün seçenekler (JustWatch) <ExternalLink size={14} aria-hidden />
+                            <span className="sr-only">yeni sekmede açılır</span>
+                        </a>
+                    )}
+                </div>
+            )}
+        </section>
+    )
+}
+
+export function Cast({ cast }: { cast?: TMDBCastMember[] }) {
+    if (!cast?.length) return null
+    return (
+        <Row title="Oyuncular">
+            {cast.slice(0, 20).map((a) => (
+                <RowItem key={`${a.id}${a.order}`} className="w-28 sm:w-32">
+                    <Link href={`/oyuncu/${a.id}`} className="group block rounded-frame">
+                        <Poster path={a.profile_path} title={a.name} sizes="130px" className="transition-transform duration-200 ease-out group-hover:-translate-y-1" />
+                        <span className="mt-2 line-clamp-2 block text-[0.9375rem] font-semibold leading-snug">{a.name}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-sm text-ink-mute">{a.character}</span>
+                    </Link>
+                </RowItem>
+            ))}
+        </Row>
+    )
+}
+
+export const findTrailer = (videos?: TMDBVideo[]) => {
+    const youtube = videos?.filter((v) => v.site === 'YouTube') ?? []
+    return youtube.find((v) => v.type === 'Trailer') ?? youtube.find((v) => v.type === 'Teaser')
+}
+
+/** Fragman istenince yüklenir; sayfa açılırken YouTube'a istek gitmez. */
+export function Trailer({ video, image, title }: { video?: TMDBVideo; image: string | null; title: string }) {
+    const [playing, setPlaying] = useState(false)
+    if (!video) return null
+    return (
+        <section aria-labelledby="fragman">
+            <h2 id="fragman" className="mb-4 text-title">Fragman</h2>
+            {playing ? (
+                <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.key)}?autoplay=1&rel=0`}
+                    title={`${title} fragmanı`}
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="aspect-video w-full rounded-frame bg-black"
+                />
+            ) : (
+                <button type="button" onClick={() => setPlaying(true)} aria-label={`${title} fragmanını oynat`} className="group relative block w-full rounded-frame">
+                    <Still path={image} title={title} sizes="(min-width: 1024px) 760px, 100vw" />
+                    <span className="absolute bottom-4 left-4 inline-flex h-11 items-center gap-2 rounded-control bg-sheet px-4 font-semibold text-ink shadow-print transition-transform group-hover:scale-[1.03]">
+                        <Play size={18} aria-hidden fill="currentColor" /> Fragmanı oynat
+                    </span>
+                </button>
+            )}
+        </section>
+    )
+}
+
+/** Künye sayfalarının ortak yükleme ve hata hali. "Bulunamadı" ile "bağlantı yok" ayrı söylenir. */
+export function DetailFallback({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+    if (!error) return <PageLoading />
+    if (error instanceof TmdbError && error.kind === 'notfound') {
+        const { title, body } = describeError(error)
+        return (
+            <div className="page py-16">
+                <h1 className="display">{title}</h1>
+                <p className="mt-3 text-ink-soft">{body}</p>
+                <ButtonLink href="/kesif" className="mt-6">Keşfet’e dön</ButtonLink>
+            </div>
+        )
+    }
+    return <div className="page py-10"><ErrorState error={error} onRetry={onRetry} /></div>
+}

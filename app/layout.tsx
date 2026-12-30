@@ -1,76 +1,53 @@
-import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import Navbar from "@/components/Navbar";
-import ClientSetup from "@/components/ClientSetup";
+import type { Metadata, Viewport } from 'next'
+import { Archivo } from 'next/font/google'
+import './globals.css'
+import { AuthGuard } from '@/components/layout/AuthGuard'
+import { ClientSetup } from '@/components/layout/ClientSetup'
+import { Shell } from '@/components/layout/Shell'
+import { THEME_SCRIPT } from '@/components/layout/theme'
 
-import AuthGuard from "@/components/auth/AuthGuard";
-import ErrorBoundary from "@/components/ErrorBoundary";
+// Yazı tipi derlemede indirilip uygulamayla sunulur. Genişlik ekseni başlıkları daraltmak için (DESIGN.md).
+const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
 
-// Yazı tipleri derlemede indirilip uygulamayla birlikte sunulur (dış CSS isteği yok).
-const bebas = Bebas_Neue({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-bebas",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (host ? `https://${host}` : 'http://localhost:3000')
+const description = 'Ne izledin, sırada hangi bölüm var, ne zaman çıkıyor: film ve dizi arşivin.'
 
 export const metadata: Metadata = {
-  title: { default: "CineTrack - Film ve Dizi Takip", template: "%s - CineTrack" },
-  description:
-    "Filmlerinizi ve dizilerinizi takip edin, izleme listenizi yönetin, bölüm ilerlemelerinizi kaydedin.",
-  keywords: ["film", "dizi", "takip", "izleme listesi", "watchlist"],
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "CineTrack",
-  },
-  openGraph: {
-    title: "CineTrack - Film ve Dizi Takip",
-    description: "Filmlerini ve dizilerini takip et, keşfet, puanla.",
-    siteName: "CineTrack",
-    type: "website",
-  },
-};
+    metadataBase: new URL(siteUrl),
+    title: { default: 'CineTrack: film ve dizi arşivin', template: '%s · CineTrack' },
+    description,
+    applicationName: 'CineTrack',
+    manifest: '/manifest.json',
+    icons: {
+        icon: [{ url: '/favicon.ico', sizes: '32x32' }, { url: '/icons/icon.svg', type: 'image/svg+xml' }],
+        apple: '/icons/apple-touch-icon.png',
+    },
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: 'CineTrack' },
+    openGraph: { siteName: 'CineTrack', type: 'website', locale: 'tr_TR', description, images: ['/og.png'] },
+    twitter: { card: 'summary_large_image' },
+}
 
 export const viewport: Viewport = {
-  themeColor: "#7B5CF0",
-};
+    viewportFit: 'cover',
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#E9ECED' },
+        { media: '(prefers-color-scheme: dark)', color: '#0F1214' },
+    ],
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="tr" className={`${bebas.variable} ${inter.variable} ${mono.variable}`}>
-      <body className="font-body bg-void text-text-pri antialiased min-h-screen flex flex-col">
-        <AuthGuard>
-          <Navbar />
-          <ErrorBoundary>
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-              {children}
-            </main>
-          </ErrorBoundary>
-          <ClientSetup />
-
-        </AuthGuard>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+    return (
+        <html lang="tr" className={archivo.variable} suppressHydrationWarning>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+            </head>
+            <body>
+                <AuthGuard>
+                    <Shell>{children}</Shell>
+                </AuthGuard>
+                <ClientSetup />
+            </body>
+        </html>
+    )
 }

@@ -9,15 +9,6 @@ const nextConfig = {
     async headers() {
         return [
             {
-                source: "/izle/:path*",
-                headers: [
-                    {
-                        key: "X-Frame-Options",
-                        value: "SAMEORIGIN",
-                    },
-                ],
-            },
-            {
                 source: "/:path*",
                 headers: [
                     {
@@ -40,14 +31,12 @@ const nextConfig = {
             },
         ];
     },
+    // Afişler TMDB'nin hazır boylarından gelir (lib/imageLoader.ts); Vercel'in görsel iyileştirme kotası harcanmaz.
     images: {
-        remotePatterns: [
-            {
-                protocol: "https",
-                hostname: "image.tmdb.org",
-                pathname: "/t/p/**",
-            },
-        ],
+        loader: 'custom',
+        loaderFile: './lib/imageLoader.ts',
+        deviceSizes: [500, 780, 1280],
+        imageSizes: [92, 154, 185, 342],
     },
     async redirects() {
         return [
@@ -58,7 +47,7 @@ const nextConfig = {
             },
             {
                 source: "/izlendi",
-                destination: "/koleksiyon",
+                destination: "/koleksiyon?sekme=izlenen",
                 permanent: true,
             },
         ];

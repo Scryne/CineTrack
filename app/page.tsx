@@ -1,609 +1,168 @@
-"use client";
+'use client'
+import { useMemo, useSyncExternalStore } from 'react'
+import { Compass } from 'lucide-react'
+import { addDays, formatFull, parseDay, relativeDay, startOfDay, startOfWeek } from '@/lib/dates'
+import type { Library } from '@/lib/library'
+import { mediaKey } from '@/lib/library'
+import { personalPicks } from '@/lib/recommend'
+import { releaseLabel, releasesBetween, type Release } from '@/lib/schedule'
+import { getTrendingMovies, getTrendingSeries, type TMDBMovieResult, type TMDBSeriesResult } from '@/lib/tmdb'
+import { useAsync } from '@/hooks/useAsync'
+import { useLibrary } from '@/hooks/useLibrary'
+import { useReleases, useTracked, type TrackedSeries } from '@/hooks/useTracked'
+import { CorruptNotice } from '@/components/profil/CorruptNotice'
+import { GenreExplorer } from '@/components/home/GenreExplorer'
+import { TimeStrip } from '@/components/home/TimeStrip'
+import { ResumeFilm, UpNextItem } from '@/components/home/UpNext'
+import { WeeklyFive } from '@/components/home/WeeklyFive'
+import { PosterCard, toCard, type CardItem } from '@/components/media/PosterCard'
+import { ButtonLink } from '@/components/ui/Button'
+import { ErrorState, PartialNotice, PosterSkeletons } from '@/components/ui/Feedback'
+import { Row, RowItem } from '@/components/ui/Row'
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Zap,
-  Smile,
-  Heart,
-  AlertTriangle,
-  Rocket,
-  Ghost,
-  Sparkles,
-  BookOpen,
-  PlayCircle,
-  Info,
-  Star,
-} from "lucide-react";
-import ContentCard from "@/components/ContentCard";
-import SectionHeader from "@/components/ui/SectionHeader";
-import Badge from "@/components/ui/Badge";
-import ProgressBar from "@/components/ui/ProgressBar";
-import Button from "@/components/ui/Button";
-import ScrollableRow from "@/components/ui/ScrollableRow";
-import {
-  getTrendingMovies,
-  getTrendingSeries,
-  getMoviesByGenre,
-  getPopularMovies,
-  posterUrl,
-  backdropUrl,
-  getRecommendations,
-} from "@/lib/tmdb";
-import type { TMDBMovieResult, TMDBSeriesResult } from "@/lib/tmdb";
-import {
-  getRecentlyWatched,
-  getAllRatings,
-  isInWatchlist,
-  addToWatchlist,
-  removeFromWatchlist,
-  isWatched as checkWatched,
-  markAsWatched,
-  removeFromWatched,
-} from "@/lib/db";
-import type { WatchProgress } from "@/types/player";
-import { cn } from "@/lib/utils";
+const MAX_NEXT = 6
+const noop = () => () => {}
 
-// ==========================================
-// Genre data
-// ==========================================
-const GENRES = [
-  { id: 28, name: "Aksiyon", icon: Zap },
-  { id: 35, name: "Komedi", icon: Smile },
-  { id: 18, name: "Dram", icon: Heart },
-  { id: 53, name: "Gerilim", icon: AlertTriangle },
-  { id: 878, name: "Bilim Kurgu", icon: Rocket },
-  { id: 27, name: "Korku", icon: Ghost },
-  { id: 16, name: "Animasyon", icon: Sparkles },
-  { id: 99, name: "Belgesel", icon: BookOpen },
-];
-
-// ==========================================
-// Movie/Series card wrapper with local state
-// ==========================================
-function MovieContentCardWrapper({ movie }: { movie: TMDBMovieResult }): React.ReactElement {
-  const router = useRouter();
-  const movieId = movie.id.toString();
-  const [inWL, setInWL] = useState(false);
-  const [watched, setWatched] = useState(false);
-
-  useEffect(() => {
-    let c = false;
-    Promise.all([isInWatchlist(movieId, "film"), checkWatched(movieId, "film")]).then(([wl, w]) => {
-      if (!c) { setInWL(wl); setWatched(w); }
-    });
-    return () => { c = true; };
-  }, [movieId]);
-
-  return (
-    <ContentCard
-      id={movieId}
-      type="film"
-      title={movie.title}
-      year={movie.release_date?.split("-")[0]}
-      posterPath={movie.poster_path}
-      rating={movie.vote_average}
-      inWatchlist={inWL}
-      isWatched={watched}
-      onWatchlistToggle={async () => {
-        if (inWL) { await removeFromWatchlist(movieId, "film"); setInWL(false); }
-        else { await addToWatchlist({ id: movieId, type: "film", title: movie.title, posterPath: posterUrl(movie.poster_path), addedAt: new Date().toISOString() }); setInWL(true); }
-      }}
-      onWatchedToggle={async () => {
-        if (watched) { await removeFromWatched(movieId, "film"); setWatched(false); }
-        else { await markAsWatched({ id: movieId, type: "film", title: movie.title, posterPath: posterUrl(movie.poster_path), watchedAt: new Date().toISOString() }); setWatched(true); }
-      }}
-      onClick={() => router.push(`/film/${movie.id}`)}
-      width={160}
-    />
-  );
+/** Sayfanın başlığı: arşivin şu anki halini bir cümleyle söyler. */
+function headline(waiting: number, upcoming: Release[], hasSeries: boolean): string {
+    const first = upcoming[0]
+    const when = first && relativeDay(parseDay(first.day)!)
+    const soon = first && `${first.title}${first.type === 'dizi' ? ` ${releaseLabel(first)}` : ''} ${when} çıkıyor`
+    if (waiting > 0 && upcoming.length > 1) return `Sırada ${waiting} dizi var, bu hafta ${upcoming.length} yeni yayın çıkıyor.`
+    if (waiting > 0) return soon ? `Sırada ${waiting} dizi var. ${soon}.` : `Sırada ${waiting} dizi var.`
+    if (soon) return `Sırada bekleyen bölüm yok. ${soon}.`
+    return hasSeries ? 'Yayınlanan her bölümü izledin.' : 'Sırada bir şey yok. Yeni bir film ya da dizi seç.'
 }
 
-function SeriesContentCardWrapper({ series }: { series: TMDBSeriesResult }): React.ReactElement {
-  const router = useRouter();
-  const seriesId = series.id.toString();
-  const [inWL, setInWL] = useState(false);
-  const [watched, setWatched] = useState(false);
+export default function TodayPage() {
+    const { data: lib, error: libError } = useLibrary()
+    const tracked = useTracked(lib)
+    const { releases, failed: releasesFailed, loading: releasesLoading } = useReleases(lib, tracked.series, Boolean(lib) && !tracked.loading)
+    const mounted = useSyncExternalStore(noop, () => true, () => false)
 
-  useEffect(() => {
-    let c = false;
-    Promise.all([isInWatchlist(seriesId, "dizi"), checkWatched(seriesId, "dizi")]).then(([wl, w]) => {
-      if (!c) { setInWL(wl); setWatched(w); }
-    });
-    return () => { c = true; };
-  }, [seriesId]);
+    const next = useMemo(() => (lib ? inProgress(tracked.series, lib) : []), [tracked.series, lib])
+    const films = useMemo(
+        () => lib?.progress.filter((p) => p.type === 'film' && !lib.watchedAt.has(mediaKey('film', p.tmdbId))).slice(0, 2) ?? [],
+        [lib]
+    )
+    const upcoming = useMemo(() => {
+        const today = startOfDay(new Date())
+        return releasesBetween(releases, today, addDays(startOfWeek(today), 6))
+    }, [releases])
 
-  return (
-    <ContentCard
-      id={seriesId}
-      type="dizi"
-      title={series.name}
-      year={series.first_air_date?.split("-")[0]}
-      posterPath={series.poster_path}
-      rating={series.vote_average}
-      inWatchlist={inWL}
-      isWatched={watched}
-      onWatchlistToggle={async () => {
-        if (inWL) { await removeFromWatchlist(seriesId, "dizi"); setInWL(false); }
-        else { await addToWatchlist({ id: seriesId, type: "dizi", title: series.name, posterPath: posterUrl(series.poster_path), addedAt: new Date().toISOString() }); setInWL(true); }
-      }}
-      onWatchedToggle={async () => {
-        if (watched) { await removeFromWatched(seriesId, "dizi"); setWatched(false); }
-        else { await markAsWatched({ id: seriesId, type: "dizi", title: series.name, posterPath: posterUrl(series.poster_path), watchedAt: new Date().toISOString() }); setWatched(true); }
-      }}
-      onClick={() => router.push(`/dizi/${series.id}`)}
-      width={160}
-    />
-  );
-}
+    const ready = lib && !tracked.loading && !releasesLoading
+    const empty = lib?.isEmpty ?? false
 
-// ==========================================
-// Home Component
-// ==========================================
-export default function Home(): React.ReactElement {
-
-  // --- State ---
-  const [trendingMovies, setTrendingMovies] = useState<TMDBMovieResult[]>([]);
-  const [trendingSeries, setTrendingSeries] = useState<TMDBSeriesResult[]>([]);
-  const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
-  const [genreMovies, setGenreMovies] = useState<TMDBMovieResult[]>([]);
-  const [loadingGenre, setLoadingGenre] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [continueItems, setContinueItems] = useState<WatchProgress[]>([]);
-  const [recommendations, setRecommendations] = useState<(TMDBMovieResult | TMDBSeriesResult)[]>([]);
-  const [recommendationSource, setRecommendationSource] = useState<{ title: string; type: "film" | "dizi" } | null>(null);
-  const [loadingRecommendations, setLoadingRecommendations] = useState(true);
-
-  // Hero state
-  const [heroIndex, setHeroIndex] = useState(0);
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  // --- Load trending data ---
-  useEffect(() => {
-    async function loadTrending(): Promise<void> {
-      setLoading(true);
-      const [movies, series, popular] = await Promise.all([
-        getTrendingMovies(),
-        getTrendingSeries(),
-        getPopularMovies(),
-      ]);
-      setTrendingMovies(movies || []);
-      setTrendingSeries(series || []);
-      setGenreMovies(popular || []);
-      setLoading(false);
-    }
-    loadTrending();
-  }, []);
-
-  // --- Continue watching ---
-  useEffect(() => {
-    async function fetchContinueItems(): Promise<void> {
-      const items = await getRecentlyWatched(6);
-      setContinueItems(items);
-    }
-    fetchContinueItems();
-  }, []);
-
-  // --- Recommendations ---
-  useEffect(() => {
-    async function loadRecommendations(): Promise<void> {
-      try {
-        setLoadingRecommendations(true);
-        const ratings = await getAllRatings();
-        const highRatings = ratings.filter((r) => (r.rating || 0) >= 7);
-
-        let finalRecs: (TMDBMovieResult | TMDBSeriesResult)[] = [];
-        let finalSource: { title: string; type: "film" | "dizi" } | null = null;
-
-        if (highRatings.length > 0) {
-          const shuffle = [...highRatings].sort(() => 0.5 - Math.random());
-          for (const item of shuffle.slice(0, 3)) {
-            const tmdbIdStr = item.tmdbId ? String(item.tmdbId) : "";
-            if (!tmdbIdStr) continue;
-            const recs = await getRecommendations(tmdbIdStr, item.type);
-            if (recs && recs.length > 5) {
-              finalRecs = recs;
-              finalSource = { title: item.title || "İçerik", type: item.type };
-              break;
-            }
-          }
-        }
-
-        if (finalRecs.length === 0) {
-          const recent = await getRecentlyWatched(3);
-          for (const item of recent) {
-            const tmdbIdStr = item.tmdbId ? String(item.tmdbId) : "";
-            if (!tmdbIdStr) continue;
-            const recs = await getRecommendations(tmdbIdStr, item.type);
-            if (recs && recs.length > 5) {
-              finalRecs = recs;
-              finalSource = { title: item.title || "İçerik", type: item.type };
-              break;
-            }
-          }
-        }
-
-        if (finalSource && finalRecs.length > 0) {
-          setRecommendationSource(finalSource);
-          setRecommendations(finalRecs.slice(0, 15));
-        } else {
-          const movies = await getTrendingMovies();
-          if (movies && movies.length > 0) {
-            setRecommendationSource({ title: "Popüler İçerikler", type: "film" });
-            setRecommendations(movies.slice(0, 15));
-          }
-        }
-      } catch (err) {
-        console.error("Error loading recommendations", err);
-      } finally {
-        setLoadingRecommendations(false);
-      }
-    }
-    loadRecommendations();
-  }, []);
-
-  // --- Genre click handler ---
-  const handleGenreClick = useCallback(async (genreId: number) => {
-    if (selectedGenre === genreId) {
-      setSelectedGenre(null);
-      setLoadingGenre(true);
-      const popular = await getPopularMovies();
-      setGenreMovies(popular || []);
-      setLoadingGenre(false);
-      return;
-    }
-    setSelectedGenre(genreId);
-    setLoadingGenre(true);
-    const movies = await getMoviesByGenre(genreId);
-    setGenreMovies(movies || []);
-    setLoadingGenre(false);
-  }, [selectedGenre]);
-
-  // Hero content
-  const heroItems = trendingMovies.slice(0, 5);
-  const heroItem = heroItems[heroIndex] || null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-    >
-      {/* ==========================================
-          HERO SECTION (full screen)
-          ========================================== */}
-      <section ref={heroRef} className="relative h-[85vh] w-[100vw] left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] overflow-hidden -mt-[105px]">
-        {/* Background layers */}
-        <AnimatePresence mode="wait">
-          {heroItem && (
-            <motion.div
-              key={heroItem.id}
-              initial={{ scale: 1.04, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-              className="absolute inset-0"
-            >
-              <Image
-                src={backdropUrl(heroItem.backdrop_path)}
-                alt={heroItem.title}
-                fill
-                className="object-cover"
-                sizes="100vw"
-                priority
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Gradient overlay A (bottom fade) */}
-        <div
-          className="absolute inset-0 z-[1]"
-          style={{
-            background: "linear-gradient(to bottom, rgba(8,8,8,.2) 0%, rgba(8,8,8,0) 35%, rgba(8,8,8,0) 55%, rgba(8,8,8,1) 100%)",
-          }}
-        />
-        {/* Gradient overlay B (left fade) */}
-        <div
-          className="absolute inset-0 z-[2]"
-          style={{
-            background: "linear-gradient(to right, rgba(8,8,8,1) 0%, rgba(8,8,8,.6) 40%, rgba(8,8,8,0) 80%)",
-          }}
-        />
-
-        {/* Hero content */}
-        {heroItem && (
-          <motion.div
-            key={heroItem.id}
-            className="absolute bottom-24 left-16 max-lg:left-6 max-md:left-4 z-10 max-w-xl"
-            initial="hidden"
-            animate="visible"
-            variants={{
-              visible: { transition: { staggerChildren: 0.1 } },
-              hidden: {},
-            }}
-          >
-            {/* Genre + Year badge */}
-            <motion.div variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}>
-              <span className="inline-flex items-center bg-white/[0.08] backdrop-blur border border-white/10 rounded-full text-[12px] text-white/70 px-3 py-1">
-                {heroItem.genre_ids?.length > 0 ? `Trend` : "Film"} · {heroItem.release_date?.split("-")[0] || "--"}
-              </span>
-            </motion.div>
-
-            {/* Title */}
-            <motion.h1
-              variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-              className="font-display text-[48px] lg:text-[68px] leading-[0.92] text-white mt-3"
-              style={{ textShadow: "0 2px 20px rgba(0,0,0,.8)" }}
-            >
-              {heroItem.title}
-            </motion.h1>
-
-            {/* Overview */}
-            <motion.p
-              variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-              className="text-[15px] text-white/60 leading-relaxed mt-3 max-w-md line-clamp-3"
-            >
-              {heroItem.overview?.slice(0, 130)}{heroItem.overview && heroItem.overview.length > 130 ? "..." : ""}
-            </motion.p>
-
-            {/* Rating row */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-              className="flex items-center gap-2 text-[13px] text-white/50 mt-2"
-            >
-              {/* Oy yoksa (henüz çıkmamış yapım) puan gösterilmez: "0.0" kötü puan gibi okunuyordu */}
-              {(heroItem.vote_average ?? 0) > 0 && (
-                <>
-                  <Star size={13} className="fill-warn text-warn" />
-                  <span className="text-warn font-mono">{heroItem.vote_average.toFixed(1)}</span>
-                  <span>·</span>
-                </>
-              )}
-              <span>{heroItem.release_date?.split("-")[0]}</span>
-            </motion.div>
-
-            {/* Buttons */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-              className="flex gap-3 mt-6"
-            >
-              <Link href={`/izle/film/${heroItem.id}`}>
-                <button className="flex items-center gap-2 bg-white text-black rounded-lg h-11 px-6 text-[14px] font-semibold hover:bg-white/90 transition-colors">
-                  <PlayCircle size={16} />
-                  Şimdi İzle
-                </button>
-              </Link>
-              <Link href={`/film/${heroItem.id}`}>
-                <button className="flex items-center gap-2 bg-white/10 backdrop-blur text-white border border-white/15 rounded-lg h-11 px-6 text-[14px] font-medium hover:bg-white/[0.18] transition-colors">
-                  <Info size={16} />
-                  Detaya Git
-                </button>
-              </Link>
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Right side — trending thumbnails */}
-        <div className="absolute right-16 max-lg:right-6 max-md:hidden bottom-24 z-10 flex flex-col gap-2">
-          {heroItems.slice(0, 4).map((item, idx) => (
-            <button
-              key={item.id}
-              onClick={() => setHeroIndex(idx)}
-              className={cn(
-                "w-[60px] h-[90px] rounded-md overflow-hidden border-2 transition-all flex-shrink-0",
-                idx === heroIndex
-                  ? "border-purple-500 shadow-glow-sm"
-                  : "border-transparent opacity-60 hover:opacity-100"
-              )}
-            >
-              <Image
-                src={posterUrl(item.poster_path)}
-                alt={item.title}
-                width={60}
-                height={90}
-                className="object-cover w-full h-full"
-              />
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Page content */}
-      <div className="space-y-[72px] pb-20">
-        {/* ==========================================
-            CONTINUE WATCHING
-            ========================================== */}
-        {continueItems.length > 0 && (
-          <section className="max-w-[1400px] mx-auto px-16 max-lg:px-6 max-md:px-4 pt-12">
-            <SectionHeader title="Kaldığın yerden devam et" className="mb-5" />
-            <ScrollableRow innerClassName="h-scroll pb-6 pt-2">
-              {continueItems.map((item) => (
-                <Link
-                  key={`${item.type}-${item.tmdbId}`}
-                  href={`/izle/${item.type}/${item.tmdbId}${item.type === "dizi" ? `/${item.season}/${item.episode}` : ""}`}
-                  className="flex-shrink-0 group"
-                >
-                  <div className="relative w-72 h-44 rounded-xl overflow-hidden bg-raised border border-border-dim group-hover:border-purple-500/60 group-hover:shadow-card-up transition-all duration-300">
-                    {/* Backdrop */}
-                    {(item.backdropPath || item.posterPath) && (
-                      <Image
-                        src={item.backdropPath ? backdropUrl(item.backdropPath) : posterUrl(item.posterPath)}
-                        alt={item.title}
-                        fill
-                        className="object-cover"
-                        sizes="288px"
-                      />
-                    )}
-                    <div
-                      className="absolute inset-0"
-                      style={{ background: "linear-gradient(to bottom, rgba(8,8,8,0) 0%, rgba(8,8,8,.95) 100%)" }}
-                    />
-
-                    {/* Content */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4">
-                      <Badge variant="ghost" className="text-[10px]">
-                        {item.type === "film" ? "Film" : "Dizi"}
-                      </Badge>
-                      <p className="text-[15px] font-semibold text-white mt-1 line-clamp-1">{item.title}</p>
-                      {item.type === "dizi" && item.season && item.episode && (
-                        <p className="text-purple-300 text-[12px]">S{item.season}E{item.episode}</p>
-                      )}
-                      {item.type === "dizi" && item.totalEpisodes && item.watchedEpisodes !== undefined && (
-                        <ProgressBar
-                          value={Math.min((item.watchedEpisodes / item.totalEpisodes) * 100, 100)}
-                          size="xs"
-                          className="mt-2"
-                        />
-                      )}
-                      <div className="mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="primary" size="xs" className="w-full" icon={PlayCircle}>
-                          Devam Et
-                        </Button>
-                      </div>
+    return (
+        <>
+            <div className="page pb-6 pt-8 sm:pt-10">
+                <p className="edge min-h-[1.35em]">{mounted && formatFull(new Date())}</p>
+                <h1 className="display mt-1 min-h-[2.16em] max-w-3xl sm:min-h-[1.08em]">
+                    {libError ? 'Arşivin açılamadı.' : empty ? 'Arşivin boş. İlk filmini işaretleyerek başla.' : ready ? headline(next.length, upcoming, tracked.series.length > 0) : <span className="skeleton block h-[1em] w-4/5" />}
+                </h1>
+                {empty && (
+                    <div className="mt-4 max-w-2xl">
+                        <p className="text-ink-soft">
+                            Afişin altındaki tik “izledim”, yer imi “izleyeceğim” demek. Dizilerde sıradaki bölümü ve yeni bölümlerin tarihini
+                            burada görürsün. Kayıtların yalnız bu tarayıcıda durur.
+                        </p>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <ButtonLink variant="primary" icon={Compass} href="/kesif">Keşfet</ButtonLink>
+                            <ButtonLink href="/profil#veri">Yedekten geri yükle</ButtonLink>
+                        </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
-            </ScrollableRow>
-          </section>
-        )}
-
-        {/* ==========================================
-            PERSONALIZED RECOMMENDATIONS
-            ========================================== */}
-        {!loadingRecommendations && recommendations.length > 0 && recommendationSource && (
-          <section className="max-w-[1400px] mx-auto px-16 max-lg:px-6 max-md:px-4">
-            <SectionHeader
-              title="Sana Özel"
-              subtitle="İzleme geçmişine göre"
-              icon={Sparkles}
-              className="mb-5"
-            />
-            <ScrollableRow innerClassName="h-scroll pb-6 pt-2">
-              {recommendations.map((item) => (
-                <div key={`rec-${item.id}`}>
-                  {"title" in item ? (
-                    <MovieContentCardWrapper movie={item as TMDBMovieResult} />
-                  ) : (
-                    <SeriesContentCardWrapper series={item as TMDBSeriesResult} />
-                  )}
-                </div>
-              ))}
-            </ScrollableRow>
-          </section>
-        )}
-
-        {/* ==========================================
-            TRENDING MOVIES
-            ========================================== */}
-        <section className="max-w-[1400px] mx-auto px-16 max-lg:px-6 max-md:px-4">
-          <SectionHeader title="Bu Hafta Trend Filmler" href="/kesif?type=film" className="mb-5" />
-          {loading ? (
-            <div className="flex gap-3 overflow-hidden">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="w-40 aspect-[2/3] flex-shrink-0 skeleton" />
-              ))}
+                )}
+                {libError ? (
+                    <p role="alert" className="mt-3 max-w-prose text-warn">
+                        Tarayıcı deposu okunamıyor. Gizli penceredeysen normal pencerede aç; değilse tarayıcının site verisi iznini denetle.
+                    </p>
+                ) : null}
+                <CorruptNotice className="mt-5" />
             </div>
-          ) : (
-            <ScrollableRow innerClassName="h-scroll pb-6 pt-2">
-              {trendingMovies.map((movie) => (
-                <MovieContentCardWrapper key={movie.id} movie={movie} />
-              ))}
-            </ScrollableRow>
-          )}
-        </section>
 
-        {/* ==========================================
-            TRENDING SERIES
-            ========================================== */}
-        <section className="max-w-[1400px] mx-auto px-16 max-lg:px-6 max-md:px-4">
-          <SectionHeader title="Bu Hafta Trend Diziler" href="/kesif?type=dizi" className="mb-5" />
-          {loading ? (
-            <div className="flex gap-3 overflow-hidden">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="w-40 aspect-[2/3] flex-shrink-0 skeleton" />
-              ))}
+            {lib && !empty && (tracked.loading ? <div className="skeleton h-[13.5rem] rounded-none" /> : <TimeStrip lib={lib} series={tracked.series} releases={releases} loading={releasesLoading} />)}
+
+            <div className="page mt-10 flex flex-col gap-14 sm:gap-16">
+                {lib && !empty && (
+                    <section aria-label="Sırada">
+                        <div className="mb-4 flex items-end justify-between gap-4">
+                            <h2 className="text-title">Sırada</h2>
+                            <ButtonLink size="sm" variant="quiet" className="-mb-2" href="/dizilerim">Dizilerim</ButtonLink>
+                        </div>
+                        {(tracked.failed > 0 || releasesFailed > 0) && (
+                            <PartialNotice onRetry={tracked.reload}>Bazı yapımların bilgisi gelmedi; burada eksik olabilir.</PartialNotice>
+                        )}
+                        {tracked.error ? (
+                            <ErrorState error={tracked.error} onRetry={tracked.reload} />
+                        ) : tracked.loading ? (
+                            <div className="grid gap-x-10 lg:grid-cols-2">
+                                {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton mb-4 h-32" />)}
+                            </div>
+                        ) : next.length + films.length > 0 ? (
+                            <ul className="grid grid-cols-1 gap-x-10 border-b border-line lg:grid-cols-2">
+                                {next.slice(0, MAX_NEXT).map((s) => <UpNextItem key={s.id} item={s} lib={lib} />)}
+                                {films.map((f) => <ResumeFilm key={f.tmdbId} item={f} />)}
+                            </ul>
+                        ) : (
+                            <p className="max-w-prose text-ink-soft">
+                                Bir dizinin bölümünü işaretlediğinde sıradaki bölüm burada bekler. Başlamadıkların{' '}
+                                <a href="/dizilerim" className="font-semibold text-ink underline underline-offset-4">Dizilerim</a> sayfasında.
+                            </p>
+                        )}
+                    </section>
+                )}
+                <Discovery lib={lib} />
             </div>
-          ) : (
-            <ScrollableRow innerClassName="h-scroll pb-6 pt-2">
-              {trendingSeries.map((series) => (
-                <SeriesContentCardWrapper key={series.id} series={series} />
-              ))}
-            </ScrollableRow>
-          )}
+        </>
+    )
+}
+
+/** Başlanmış ve izlenecek bölümü olan diziler. */
+function inProgress(series: TrackedSeries[], lib: Library) {
+    return series.filter((s) => s.progress.remaining > 0 && (s.progress.watched > 0 || lib.progress.some((p) => p.type === 'dizi' && p.tmdbId === s.id)))
+}
+
+function Discovery({ lib }: { lib: Library | null }) {
+    const films = useAsync('trend:film', getTrendingMovies)
+    const series = useAsync('trend:dizi', getTrendingSeries)
+    const seedKey = lib ? `sana:${lib.ratings.length}:${lib.watched.length}` : null
+    const picks = useAsync(seedKey, () => personalPicks(lib!))
+    const personal = picks.data ?? picks.previous ?? []
+
+    if (films.error && series.error) {
+        return <ErrorState error={films.error} onRetry={() => { films.reload(); series.reload() }} />
+    }
+    return (
+        <>
+            {films.data && <WeeklyFive films={films.data.filter((f) => f.backdrop_path && f.poster_path).slice(0, 5)} />}
+            {personal.length > 0 && <CardRow title="Sana özel" note="Yüksek puan verdiklerine ve son izlediklerine göre" href="/oneriler" items={personal} />}
+            <TrendRow title="Bu hafta filmlerde" href="/kesif?type=film" query={films} />
+            <TrendRow title="Bu hafta dizilerde" href="/kesif?type=dizi" query={series} />
+            <GenreExplorer />
+        </>
+    )
+}
+
+function CardRow({ title, note, href, items }: { title: string; note?: string; href?: string; items: CardItem[] }) {
+    return (
+        <Row title={title} note={note} href={href}>
+            {items.map((i) => (
+                <RowItem key={`${i.type}${i.id}`}><PosterCard item={i} sizes="170px" /></RowItem>
+            ))}
+        </Row>
+    )
+}
+
+function TrendRow({ title, href, query }: {
+    title: string
+    href: string
+    query: { data?: (TMDBMovieResult | TMDBSeriesResult)[]; error?: unknown; reload: () => void }
+}) {
+    if (query.data) return <CardRow title={title} href={href} items={query.data.map((r) => toCard(r))} />
+    return (
+        <section aria-label={title}>
+            <h2 className="mb-4 text-title">{title}</h2>
+            {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : <div className="flex gap-4 overflow-hidden"><PosterSkeletons count={7} className="w-[8.5rem] shrink-0 sm:w-[10rem]" /></div>}
         </section>
-
-        {/* ==========================================
-            GENRE DISCOVERY
-            ========================================== */}
-        <section className="max-w-[1400px] mx-auto px-16 max-lg:px-6 max-md:px-4 pb-8">
-          <SectionHeader title="Türe göre keşfet" className="mb-5" />
-
-          {/* Genre pills */}
-          <ScrollableRow innerClassName="h-scroll mb-6 pb-4 pt-2">
-            {GENRES.map((genre) => {
-              const Icon = genre.icon;
-              const active = selectedGenre === genre.id;
-              return (
-                <button
-                  key={genre.id}
-                  onClick={() => handleGenreClick(genre.id)}
-                  className={cn(
-                    "flex items-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium whitespace-nowrap transition-all flex-shrink-0",
-                    active
-                      ? "bg-purple-950 border border-purple-800 text-purple-300"
-                      : "bg-subtle border border-border-mid text-text-sec hover:bg-overlay hover:border-border-bright hover:text-text-pri"
-                  )}
-                >
-                  <Icon size={15} className="text-text-muted" />
-                  {genre.name}
-                </button>
-              );
-            })}
-          </ScrollableRow>
-
-          {/* Genre results */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedGenre || "popular"}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
-            >
-              {loadingGenre ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                  {Array.from({ length: 12 }).map((_, i) => (
-                    <div key={i} className="aspect-[2/3] skeleton" />
-                  ))}
-                </div>
-              ) : genreMovies.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                  {genreMovies.map((movie, index) => (
-                    <motion.div
-                      key={movie.id}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.3, delay: index * 0.03 }}
-                    >
-                      <MovieContentCardWrapper movie={movie} />
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-text-muted text-center py-12">
-                  Film bulunamadı.
-                </p>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </section>
-      </div>
-    </motion.div>
-  );
+    )
 }

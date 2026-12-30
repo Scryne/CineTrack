@@ -18,6 +18,7 @@ const FETCH_TIMEOUT_MS = 5000;
 const DISABLE_MS = 60 * 60 * 1000;
 const LINK_TTL_MS = 3 * 60 * 60 * 1000;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_LINKS = 500;
 
 const LANGUAGE_MAP: Record<string, string> = {
     tr: 'Türkçe',
@@ -37,6 +38,17 @@ const linkCache = new Map<number, { link: string; at: number }>();
 
 function getKey(): string {
     return process.env.OPENSUBTITLES_KEY || process.env.NEXT_PUBLIC_OPENSUBTITLES_KEY || '';
+}
+
+/** İndirme bağlantısı yalnız OpenSubtitles'a ait olabilir; sunucu başka bir adrese istek atmaz. */
+function isTrustedLink(link: unknown): link is string {
+    if (typeof link !== 'string') return false;
+    try {
+        const { protocol, hostname } = new URL(link);
+        return protocol === 'https:' && /(^|\.)opensubtitles\.(com|org)$/.test(hostname);
+    } catch {
+        return false;
+    }
 }
 
 /** Yalnız testler için: modül durumunu sıfırlar. */
@@ -158,8 +170,9 @@ async function download(fileIdRaw: string, key: string) {
             });
             if (!checkAuth(res) || !res.ok) return unavailable();
             const json = await res.json();
-            if (typeof json?.link !== 'string' || !json.link.startsWith('https://')) return unavailable();
+            if (!isTrustedLink(json?.link)) return unavailable();
             link = { link: json.link, at: Date.now() };
+            if (linkCache.size >= MAX_LINKS) linkCache.delete(linkCache.keys().next().value as number);
             linkCache.set(fileId, link);
         }
 

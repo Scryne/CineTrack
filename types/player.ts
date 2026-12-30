@@ -6,38 +6,6 @@ export type Source = {
     isAvailable: boolean
 }
 
-export type Subtitle = {
-    id: number
-    language: string
-    languageName: string
-    url: string
-    format: 'srt' | 'vtt'
-    rating: number
-}
-
-export type PlayerState = {
-    sourceIndex: number
-    subtitleId: number | null
-    isLoading: boolean
-    hasError: boolean
-    errorMessage: string | null
-}
-
-export type WatchProgress = {
-    tmdbId: string
-    type: 'film' | 'dizi'
-    title: string
-    posterPath: string
-    backdropPath?: string
-    season?: number
-    episode?: number
-    episodeTitle?: string
-    totalEpisodes?: number
-    watchedEpisodes?: number
-    timeSpentSeconds?: number
-    updatedAt: string
-}
-
 // --- OpenSubtitles API Types ---
 
 export type SubtitleSearchParams = {

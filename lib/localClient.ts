@@ -51,16 +51,51 @@ const CASCADE: Record<string, [string, string][]> = { custom_lists: [['custom_li
 /** `*, tablo(*)` gömmesinde alt tablonun üst satıra bağlandığı sütun. */
 const EMBED_FOREIGN_KEY: Record<string, string> = { custom_list_items: 'list_id' }
 
+/** Okunamayan depo buraya kopyalanır; üzerine yazılmaz (bkz. readStore). */
+export const LOCAL_CORRUPT_KEY = `${LOCAL_STORE_KEY}-bozuk`
+
+/** Yerel veri değişince pencereye atılan olay; başka sekmedeki değişiklik `storage` olayıyla gelir. */
+export const STORE_EVENT = 'cinetrack:veri'
+
+const WRITE_ERROR = 'Tarayıcı deposuna yazılamadı (depo dolu ya da kapalı).'
+
 let memoryStore: Store = {}
+
+/** Yalnız dizi olan tablolar alınır; elle bozulmuş tek tablo öbürlerini düşürmez. */
+function toStore(value: unknown): Store | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>)
+            .filter((e): e is [string, unknown[]] => Array.isArray(e[1]))
+            .map(([table, rows]) => [table, rows.filter((r): r is Row => !!r && typeof r === 'object')])
+    )
+}
 
 function readStore(): Store {
     if (typeof window === 'undefined') return memoryStore
+    let raw: string | null
     try {
-        const raw = window.localStorage.getItem(LOCAL_STORE_KEY)
-        return raw ? (JSON.parse(raw) as Store) : {}
+        raw = window.localStorage.getItem(LOCAL_STORE_KEY)
     } catch {
-        return {}
+        throw new Error('Tarayıcı deposu okunamıyor (gizli pencere ya da kapalı depo).')
     }
+    if (!raw) return {}
+    let store: Store | null = null
+    try {
+        store = toStore(JSON.parse(raw))
+    } catch {
+        // aşağıda ele alınır
+    }
+    if (store) return store
+    // Bozuk içerik boş depo sayılırsa ilk yazım bütün arşivi siler. Önce kenara alınır; kopyalanamıyorsa
+    // hata verilir ve hiçbir şey yazılmaz.
+    try {
+        if (window.localStorage.getItem(LOCAL_CORRUPT_KEY) === null) window.localStorage.setItem(LOCAL_CORRUPT_KEY, raw)
+        window.localStorage.removeItem(LOCAL_STORE_KEY)
+    } catch {
+        throw new Error(WRITE_ERROR)
+    }
+    return {}
 }
 
 function writeStore(store: Store) {
@@ -72,8 +107,9 @@ function writeStore(store: Store) {
         window.localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(store))
     } catch {
         // Kota dolu ya da gizli pencere: yazma başarısız, çağıran hata nesnesini alır.
-        throw new Error('Tarayıcı deposuna yazılamadı (depo dolu ya da kapalı).')
+        throw new Error(WRITE_ERROR)
     }
+    window.dispatchEvent(new Event(STORE_EVENT))
 }
 
 function newId(): string {
@@ -220,7 +256,8 @@ class LocalQuery implements PromiseLike<QueryResult> {
             const existing =
                 this.op === 'upsert' ? rows.find((r) => this.conflict.every((c) => same(r[c], incoming[c]))) : undefined
             if (existing) {
-                Object.assign(existing, incoming, touch ? { [touch]: now } : {})
+                // Tarih verilmişse (geri alma) korunur, verilmemişse yazım anı olur.
+                Object.assign(existing, touch ? { [touch]: now } : {}, incoming)
                 written.push(existing)
                 continue
             }
@@ -298,6 +335,29 @@ export function createLocalClient() {
 /** Yerel verinin tamamı (dışa aktarma için) ve temizlenmesi. */
 export function exportLocalData(): Store {
     return readStore()
+}
+
+/** Bütün tabloları verilenle değiştirir (yedekten geri yükleme). */
+export function replaceLocalData(store: Store) {
+    writeStore(store)
+}
+
+/** Okunamadığı için kenara alınmış ham veri; yoksa null. */
+export function corruptLocalData(): string | null {
+    try {
+        return window.localStorage.getItem(LOCAL_CORRUPT_KEY)
+    } catch {
+        return null
+    }
+}
+
+export function discardCorruptData() {
+    try {
+        window.localStorage.removeItem(LOCAL_CORRUPT_KEY)
+    } catch {
+        // depo kapalıysa silinecek bir şey de yok
+    }
+    window.dispatchEvent(new Event(STORE_EVENT))
 }
 
 export function clearLocalData() {
