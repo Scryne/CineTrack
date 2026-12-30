@@ -7,7 +7,7 @@ export function describeError(error: unknown): { title: string; body: string } {
             case 'notfound':
                 return { title: 'Bu kayıt bulunamadı', body: 'TMDB’den kaldırılmış ya da bağlantı yanlış olabilir.' }
             case 'offline':
-                return { title: 'Bağlantı kurulamadı', body: 'İnternetini denetleyip yeniden dene. Arşivin bu tarayıcıda duruyor.' }
+                return { title: 'Bağlantı kurulamadı', body: 'İnternetini denetleyip yeniden dene. Kayıtların duruyor.' }
             case 'busy':
                 return { title: 'Çok hızlı gittik', body: 'Kısa sürede çok istek gitti. Bir dakika sonra yeniden dene.' }
             case 'server':

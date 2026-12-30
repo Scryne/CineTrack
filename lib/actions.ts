@@ -22,6 +22,10 @@ async function write(run: () => Promise<unknown>) {
 
 async function attempt(run: () => Promise<void>): Promise<boolean> {
     try {
+        if (!isLocalMode && !(await db.hasSession())) {
+            notifyError('Kaydetmek için önce giriş yap.')
+            return false
+        }
         await run()
         return true
     } catch (error) {

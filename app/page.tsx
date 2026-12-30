@@ -7,6 +7,7 @@ import { mediaKey } from '@/lib/library'
 import { personalPicks } from '@/lib/recommend'
 import { releaseLabel, releasesBetween, type Release } from '@/lib/schedule'
 import { getTrendingMovies, getTrendingSeries, type TMDBMovieResult, type TMDBSeriesResult } from '@/lib/tmdb'
+import { isLocalMode } from '@/lib/dataMode'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
 import { useReleases, useTracked, type TrackedSeries } from '@/hooks/useTracked'
@@ -64,11 +65,11 @@ export default function TodayPage() {
                     <div className="mt-4 max-w-2xl">
                         <p className="text-ink-soft">
                             Afişin altındaki tik “izledim”, yer imi “izleyeceğim” demek. Dizilerde sıradaki bölümü ve yeni bölümlerin tarihini
-                            burada görürsün. Kayıtların yalnız bu tarayıcıda durur.
+                            burada görürsün.{isLocalMode && ' Kayıtların yalnız bu tarayıcıda durur.'}
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                             <ButtonLink variant="primary" icon={Compass} href="/kesif">Keşfet</ButtonLink>
-                            <ButtonLink href="/profil#veri">Yedekten geri yükle</ButtonLink>
+                            {isLocalMode ? <ButtonLink href="/profil#veri">Yedekten geri yükle</ButtonLink> : <ButtonLink href="/auth">Giriş yap</ButtonLink>}
                         </div>
                     </div>
                 )}

@@ -9,6 +9,9 @@ import { imagePath } from '@/lib/images'
 // getUser() yapmasını engelleyerek navigator.locks çakışmasını (AbortError) ortadan kaldırır.
 let cachedUserPromise: Promise<User | null> | null = null;
 
+/** Yazmadan önce: oturum yoksa db fonksiyonları sessizce döner, arayüz bunu başarı sanmamalı. */
+export const hasSession = async () => (await getAuthUser()) !== null;
+
 async function getAuthUser(): Promise<User | null> {
     if (cachedUserPromise) return cachedUserPromise;
 

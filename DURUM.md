@@ -7,7 +7,7 @@
 
 ## 2026-12-30 ölçümü
 
-- **Kod:** Next 16.5.3; `tsc` 0, `eslint` 0/0, vitest 83/83, `next build` geçti, `npm audit` 0.
+- **Kod:** Next 16.5.3; `tsc` 0, `eslint` 0/0, vitest 84/84, `next build` geçti, `npm audit` 0.
 - **Arayüz baştan yazıldı** ("Işık masası", `DESIGN.md`): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
   Gezi 21 rota × 4 genişlik × 2 tema = 168 kare, boş arşiv 80 kare: taşma, konsol ve istek hatası 0.
 - **Uçtan uca:** 129 kontrol geçti (listeler, işaret ve geri alma, yedek, bozuk dosya, takvim, bildirim, oynatıcı).
@@ -21,6 +21,8 @@
 - **Vercel ortam değişkenleri (isteğe bağlı, acil değil):** `TMDB_API_KEY`, `OMDB_API_KEY`, `OPENSUBTITLES_KEY` ekle, sonra
   `NEXT_PUBLIC_TMDB_KEY`, `NEXT_PUBLIC_OMDB_KEY`, `NEXT_PUBLIC_OPENSUBTITLES_KEY` sil ve yeniden yayınla. Eski adlar da
   okunuyor; değerler istemci paketine girmiyor (ölçüldü), ama önek ileride yanlışlıkla sızmaya açık.
+- **Supabase anahtarları Vercel'de duruyor**, projesi yok (NXDOMAIN). Site 2026-12-30'a dek bu yüzden Supabase modunda
+  açılıp girişe kilitleniyordu; artık yalnız `NEXT_PUBLIC_DATA_MODE=supabase` ile seçilir. İki eski değişken silinebilir.
 - **OMDB anahtarı (401):** yeni anahtar gerekir; yalnız ek puanlar için, sayfalar onsuz çalışıyor.
 
 ---

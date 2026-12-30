@@ -1,4 +1,5 @@
 /** Tarih, ilerleme, takvim, tür, istatistik, hatırlatıcı hesapları. */
+import { resolveMode } from "@/lib/dataMode";
 import { describe, expect, it } from "vitest";
 import { addDays, ageAt, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, startOfWeek } from "@/lib/dates";
 import { candidateSeasons, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
@@ -177,5 +178,12 @@ describe("hatırlatıcı", () => {
         const r = { day: "2026-12-30", type: "dizi" as const, id: "1", title: "Silo", posterPath: null, seasonNumber: 3, episodeNumber: 2 };
         expect(reminderMessage([r], 0)).toMatchObject({ title: "Bugün çıkıyor", body: "Silo S3 B2", url: "/takvim" });
         expect(reminderMessage([], 4).body).toContain("4 dizin");
+    });
+});
+
+describe("veri modu", () => {
+    it("yalnız açıkça istenirse Supabase; boş ya da tanınmayan değer yereldir", () => {
+        expect(resolveMode("supabase")).toBe("supabase");
+        for (const v of [undefined, "", "local", "bulut"]) expect(resolveMode(v)).toBe("local");
     });
 });
