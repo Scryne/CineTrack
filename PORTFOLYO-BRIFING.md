@@ -2,6 +2,7 @@
 
 > Bu dosya veri çıkarma çıktısıdır, pazarlama metni değildir. Her sayının yanında kaynağı vardır.
 > Ölçüm tarihi: 2026-08-08. Ölçümler `main` dalında, `5e42273` commit'i üzerinde yapıldı.
+> Tarihsel belge: arayüz 2026-12-30'da baştan yazıldı, buradaki dosya yolları ve eksikler o sürümü anlatmaz. Güncel durum `DURUM.md`.
 
 ---
 

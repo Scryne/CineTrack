@@ -157,7 +157,7 @@ Tek aile: Archivo, genişlik ekseniyle (`wdth`). Başlık ve sayılar daraltılm
 
 ## Layout
 
-En fazla 1240 px. Bölümler çizgiyle ya da boşlukla ayrılır, kart içine kart konmaz. Afiş ızgarası 2 / 3 / 4 / 6 sütun.
+En fazla 1240 px. Bölümler çizgiyle ya da boşlukla ayrılır, kart içine kart konmaz. Afiş ızgarası telefonda 2 sütun, sonrası en az 152 px genişlikte sığdığı kadar.
 Masaüstünde üst çubuk, telefonda altta beş sekme.
 
 ## Elevation & Depth

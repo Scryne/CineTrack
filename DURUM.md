@@ -3,7 +3,31 @@
 > **Ne bu dosya:** sertifika değil **envanter**. Ölçülen gerçek durum; "yok" yazan satır kusur değil, kayıt.
 > Kapanış standardı: `ScryneOS/🎯 100-Command-Center/Kapanis-Standardi.md`
 
-**Ölçüm tarihi:** 2026-11-25 (yayına hazır turu; önceki: 2026-11-16)
+**Ölçüm tarihi:** 2026-12-30 (denetim turu 7; ayrıntı ve kanıt `docs/denetim-2026-12-30.md`)
+
+## 2026-12-30 ölçümü
+
+- **Kod:** Next 16.5.3; `tsc` 0, `eslint` 0/0, vitest 83/83, `next build` geçti, `npm audit` 0.
+- **Arayüz baştan yazıldı** ("Işık masası", `DESIGN.md`): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
+  Gezi 21 rota × 4 genişlik × 2 tema = 168 kare, boş arşiv 80 kare: taşma, konsol ve istek hatası 0.
+- **Uçtan uca:** 129 kontrol geçti (listeler, işaret ve geri alma, yedek, bozuk dosya, takvim, bildirim, oynatıcı).
+- **Veri:** eski kayıt biçimi kayıpsız açılıyor (test); bozuk depo kenara alınıyor, yedek geri yüklenebiliyor.
+- **Vekiller:** yalnız sitenin kendi isteği (403), izinli TMDB yolları (400), istek sınırı (429). Sınır sunucu örneği
+  başına bellekte tutulur; Vercel birden çok örnek açarsa toplam sınır gevşer.
+- **Ölçülmedi:** gömülü kaynakların gerçekten oynatması; gerçek Supabase hesabı (proje yok).
+
+## Dış adımlar
+
+- **Vercel ortam değişkenleri (isteğe bağlı, acil değil):** `TMDB_API_KEY`, `OMDB_API_KEY`, `OPENSUBTITLES_KEY` ekle, sonra
+  `NEXT_PUBLIC_TMDB_KEY`, `NEXT_PUBLIC_OMDB_KEY`, `NEXT_PUBLIC_OPENSUBTITLES_KEY` sil ve yeniden yayınla. Eski adlar da
+  okunuyor; değerler istemci paketine girmiyor (ölçüldü), ama önek ileride yanlışlıkla sızmaya açık.
+- **OMDB anahtarı (401):** yeni anahtar gerekir; yalnız ek puanlar için, sayfalar onsuz çalışıyor.
+
+---
+
+# Önceki ölçümler (tarihsel; arayüz ve dosya adları eski sürüme ait)
+
+**2026-11-25** (yayına hazır turu; önceki: 2026-11-16)
 
 **Yayına hazır karnesi (2026-11-25):** Kod ✅ · Ürün ✅ · Ön yüz ✅ (vitrin: cila) · Belge ✅ · Kapı: ağaç temiz, geçmişte
 `73b026f` (11-03 `gh pr merge`) gerçek e-posta kimliği; geçmişi yeniden yazma kararı Scryne'da · Dış: OMDB anahtarı.
@@ -22,10 +46,6 @@ Bitiş çizgisi ScryneOS `🎯 100-Command-Center/Yayina-Hazir-Karnesi.md`; bund
   Keşfet'te ve takvimde "★ 0.0" gösteriyordu; kötü puan gibi okunuyordu. ContentCard'ın kuralı (puan > 0) her yere
   uygulandı; ana sayfada "0.0" sayısı 0. Telefonda alttaki kartların boş görünmesi tam sayfa çekimde tembel yüklemeden:
   sayfa kaydırılınca 80 görselin hiçbiri kırık değil.
-
-## Dış adımlar
-
-- OMDB anahtarı (401): Scryne'ın hesabından yeni anahtar; yalnız ek puanlar için, sayfalar onsuz çalışıyor.
 
 ## v2 fikirleri
 
