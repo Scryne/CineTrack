@@ -80,4 +80,9 @@ describe("gök ve sıra", () => {
             expect(plan.at(44, 167)).not.toBeNull()
         }
     })
+
+    it('numarası sezonlar arasında süren dizide yarım kalan bölümü doğru pencerede bulur', () => {
+        const p = { seasons: [{ seasonNumber: 21, marks: ['seen', 'open', 'open'], watched: 1, offset: 891 }] } as unknown as SeriesProgress
+        expect(nextWindow(p, { season: 21, episode: 894 })).toEqual({ season: 21, index: 2 })
+    })
 })

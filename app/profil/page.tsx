@@ -9,7 +9,7 @@ import { getCinemaPersonality } from '@/lib/cinema-personality'
 import { isLocalMode } from '@/lib/dataMode'
 import { mediaHref } from '@/lib/cards'
 import { mediaKey, type Library } from '@/lib/library'
-import { computeStats, inYear, monthlyCounts, type WatchStats } from '@/lib/stats'
+import { computeStats, inYear, monthlyCounts, reviewYear, type WatchStats } from '@/lib/stats'
 import { createClient } from '@/lib/supabase'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -138,16 +138,17 @@ const cityOf = (series: TrackedSeries[]) =>
 
 function ThisYear({ lib }: { lib: Library }) {
     const now = new Date()
-    const y = inYear(lib.watched, lib.episodes, now.getFullYear())
+    const year = reviewYear(lib.watched, lib.episodes, now)
+    const y = inYear(lib.watched, lib.episodes, year)
     const months = monthlyCounts(y.watched, y.episodes)
     const total = months.reduce((a, b) => a + b, 0)
     if (!total) return null
     const best = months.indexOf(Math.max(...months))
     return (
         <section aria-labelledby="bu-yil">
-            <h2 id="bu-yil" className="text-title">{now.getFullYear()}, ay ay</h2>
+            <h2 id="bu-yil" className="text-title">{year}, ay ay</h2>
             <p className="mt-1 text-ink-soft">En yoğun ayın {MONTHS[best]}: {n(months[best])} film ve bölüm.</p>
-            <YearStreet months={months} best={best} current={now.getMonth()} className="mt-5" />
+            <YearStreet months={months} best={best} current={year === now.getFullYear() ? now.getMonth() : 11} className="mt-5" />
         </section>
     )
 }

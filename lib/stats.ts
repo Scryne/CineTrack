@@ -60,6 +60,17 @@ export function computeStats(
 }
 
 /** Yalnız verilen yılın kayıtları (yerel saatle). Tarihi bilinmeyen hiçbir yıla yazılmaz. */
+/**
+ * Özeti çıkarılacak yıl. Ocakta geçen yılın özetine bakılır (yeni yıl henüz boştur); öteki aylarda bu yılın, onda kayıt
+ * yoksa kayıt olan son yılın.
+ */
+export function reviewYear(watched: WatchedItem[], episodes: WatchedEpisode[], now = new Date()): number {
+    const years = new Set([...watched, ...episodes].filter((x) => isKnownDate(x.watchedAt)).map((x) => new Date(x.watchedAt).getFullYear()))
+    const year = now.getFullYear()
+    if (now.getMonth() === 0 && years.has(year - 1)) return year - 1
+    return years.has(year) || !years.size ? year : Math.max(...years)
+}
+
 export function inYear(watched: WatchedItem[], episodes: WatchedEpisode[], year: number) {
     const of = (iso: string) => isKnownDate(iso) && new Date(iso).getFullYear() === year
     return { watched: watched.filter((w) => of(w.watchedAt)), episodes: episodes.filter((e) => of(e.watchedAt)) }

@@ -5,7 +5,7 @@ import { addDays, ageAt, isKnownDate, noonOf, UNKNOWN_DATE, dayKey, daysFromToda
 import { candidateSeasons, episodeName, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
 import { genreIds, genreName, genresFor, translateGenre } from "@/lib/genres";
 import { imagePath, imageUrl } from "@/lib/images";
-import { computeStats, inYear, monthlyCounts, undatedCount } from "@/lib/stats";
+import { computeStats, inYear, monthlyCounts, reviewYear, undatedCount } from "@/lib/stats";
 import { findNextEpisode } from "@/lib/nextEpisode";
 import { dateFor } from "@/lib/when";
 import { getCinemaPersonality } from "@/lib/cinema-personality";
@@ -280,5 +280,16 @@ describe('bölüm adı', () => {
         expect(episodeName('3. Bölüm')).toBe('')
         expect(episodeName('Bölüm 7: ')).toBe('')
         expect(episodeName('Ozymandias')).toBe('Ozymandias')
+    })
+})
+
+describe('özet yılı', () => {
+    const film = (watchedAt: string) => ({ id: '1', type: 'film' as const, title: 'A', posterPath: null, watchedAt })
+    it('ocakta geçen yıla, öteki aylarda bu yıla bakar; kayıt yoksa son dolu yıla döner', () => {
+        const rows = [film('2026-05-05T12:00:00.000Z'), film('2027-01-02T12:00:00.000Z')]
+        expect(reviewYear(rows, [], new Date(2027, 0, 3))).toBe(2026)
+        expect(reviewYear(rows, [], new Date(2027, 1, 3))).toBe(2027)
+        expect(reviewYear(rows.slice(0, 1), [], new Date(2029, 5, 3))).toBe(2026)
+        expect(reviewYear([], [], new Date(2027, 0, 3))).toBe(2027)
     })
 })

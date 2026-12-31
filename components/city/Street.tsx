@@ -11,7 +11,7 @@ import { Building } from './Building'
 /** Binanın sözle anlatımı: ekran okuyucu şehri resim değil, liste olarak okur. */
 export function describeBuilding({ detail, progress: p }: TrackedSeries, next: ReturnType<typeof nextWindow>): string {
     const parts = [`${p.seasons.length} sezon`, p.watched ? `${p.total} bölümün ${p.watched} tanesi izlendi` : `${p.total} bölüm, hiçbiri izlenmedi`]
-    if (next) parts.push(`sırada ${next.season}. sezon ${next.index + 1}. bölüm`)
+    if (next) parts.push(`sırada ${next.season}. sezon ${next.index + 1 + (p.seasons.find((s) => s.seasonNumber === next.season)?.offset ?? 0)}. bölüm`)
     return `${detail.name}: ${parts.join(', ')}`
 }
 

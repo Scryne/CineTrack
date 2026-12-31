@@ -6,6 +6,7 @@ import { dayKey } from '@/lib/dates'
 import { STORE_EVENT } from '@/lib/localClient'
 import { loadLibrary, trackedSeriesIds } from '@/lib/library'
 import { logger } from '@/lib/logger'
+import { syncBar } from './theme'
 import { lastReminderDay, nextReminder, notificationPermission, rememberReminder, reminderMessage, showReminder } from '@/lib/notifications'
 import { WhenDialog } from './WhenDialog'
 import { seriesProgress } from '@/lib/progress'
@@ -24,6 +25,8 @@ async function remind() {
 }
 
 export function ClientSetup() {
+    useEffect(() => syncBar(), [])
+
     useEffect(() => {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch((e) => logger.error('Service worker kaydedilemedi', e))

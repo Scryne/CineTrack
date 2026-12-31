@@ -76,6 +76,7 @@ export function Results({ state, view, onReset }: { state: ExploreState; view: '
     }
     return (
         <div aria-busy={loading}>
+            <h2 className="sr-only">Sonuçlar</h2>
             <p role="status" className="edge mb-4 min-h-[1.35em]">{page.total > 0 && `${page.total.toLocaleString('tr-TR')} yapım`}</p>
             {view === 'izgara' ? (
                 <PosterGrid>
@@ -83,7 +84,7 @@ export function Results({ state, view, onReset }: { state: ExploreState; view: '
                     {loading && <PosterLis />}
                 </PosterGrid>
             ) : (
-                <ul className="border-b border-line">
+                <ul className="flex flex-col gap-3">
                     {items.map((r) => <ListRow key={r.id} result={r} type={state.type} />)}
                     {loading && !items.length && Array.from({ length: 6 }, (_, i) => <li key={i} className="skeleton my-3 h-32" />)}
                 </ul>
@@ -101,13 +102,13 @@ function ListRow({ result: r, type }: { result: Item; type: ExploreState['type']
     const { data: lib } = useLibrary()
     const item = toCard(r, type)
     return (
-        <li className="flex gap-4 border-t border-line py-4">
+        <li className="flex gap-4 rounded-panel bg-sheet p-3 shadow-print sm:p-4">
             <Link href={mediaHref(item)} aria-label={item.title} className="relative w-20 shrink-0 self-start sm:w-24">
                 <Poster path={item.posterPath} title={item.title} sizes="96px" />
                 {lib?.watchedAt.has(mediaKey(item.type, item.id)) && <WatchedMark className="absolute -bottom-1.5 -right-1.5" />}
             </Link>
             <div className="min-w-0 flex-1">
-                <h2 className="text-lg leading-snug"><Link href={mediaHref(item)} className="hover:underline hover:underline-offset-4">{item.title}</Link></h2>
+                <h3 className="text-lg leading-snug"><Link href={mediaHref(item)} className="hover:underline hover:underline-offset-4">{item.title}</Link></h3>
                 <p className="edge mt-1">{[item.year ?? 'Tarihi yok', item.score && `TMDB ${formatScore(item.score)}`].filter(Boolean).join(' · ')}</p>
                 <p className="mt-2 line-clamp-2 max-w-prose text-[0.9375rem] text-ink-soft">{r.overview || 'Türkçe özet yok.'}</p>
             </div>

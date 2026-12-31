@@ -24,11 +24,15 @@ export function setTheme(theme: Theme) {
     } catch {
         // Depo kapalıysa seçim yalnız bu sayfada geçerlidir.
     }
-    // Telefonun durum çubuğu da seçilen vakte uyar.
+    syncBar(theme)
+    window.dispatchEvent(new Event(EVENT))
+}
+
+/** Telefonun durum çubuğu da seçilen vakte uyar. */
+export function syncBar(theme = read()) {
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
         m.content = BAR[theme === 'system' ? (m.media.includes('dark') ? 'dark' : 'light') : theme]
     })
-    window.dispatchEvent(new Event(EVENT))
 }
 
 export const useTheme = () =>

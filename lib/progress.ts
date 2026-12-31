@@ -15,6 +15,8 @@ export interface SeasonProgress {
     watched: number
     /** Bölüm bölüm durum, bölüm sırasıyla: 3. bölüm izlendiyse üçüncü öge izlendi. */
     marks: Mark[]
+    /** İlk bölümden önceki numara: numarası sezonlar arasında süren dizide 0 değildir. */
+    offset?: number
 }
 
 export interface SeriesProgress {
@@ -96,6 +98,7 @@ export function seriesProgress(series: SeriesLike, watched: EpisodeRef[], today 
             aired: marks.filter((m) => m !== 'unaired').length,
             watched: marks.filter((m) => m === 'seen').length,
             marks,
+            offset,
         }
     })
     const sum = (k: 'total' | 'aired' | 'watched') => seasons.reduce((n, s) => n + s[k], 0)

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import type { Library } from '@/lib/library'
 import { getCinemaPersonality } from '@/lib/cinema-personality'
 import type { Plan } from '@/lib/city'
-import { computeStats, inYear, monthlyCounts, undatedCount } from '@/lib/stats'
+import { computeStats, inYear, monthlyCounts, reviewYear, undatedCount } from '@/lib/stats'
 import type { MediaInfo } from '@/hooks/useStats'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -15,7 +15,7 @@ const n = (v: number) => v.toLocaleString('tr-TR')
 
 /** Yıl özeti: adım adım okunur, sonunda paylaşım kartı iner. Yalnız o yılın kayıtlarını sayar. */
 export function YearReview({ city, lib, info, name, onClose }: { city: Plan[]; lib: Library; info: MediaInfo; name: string; onClose: () => void }) {
-    const year = new Date().getFullYear()
+    const year = reviewYear(lib.watched, lib.episodes)
     const [step, setStep] = useState(0)
     const [sharing, setSharing] = useState(false)
 
@@ -66,7 +66,7 @@ export function YearReview({ city, lib, info, name, onClose }: { city: Plan[]; l
             <p className="text-lg text-ink-soft">Ekran başında yaklaşık</p>
             <p className="mt-1 text-6xl font-semibold tabular-nums">{n(hours)} <span className="text-2xl font-medium text-ink-mute">saat</span></p>
             <p className="mt-3 text-ink-soft">En yoğun ayın {MONTHS[best]}: {n(months[best])} film ve bölüm.</p>
-            <YearStreet months={months} best={best} current={new Date().getMonth()} className="mt-5 !h-36" />
+            <YearStreet months={months} best={best} current={year === new Date().getFullYear() ? new Date().getMonth() : 11} className="mt-5 !h-36" />
             {undated > 0 && <p className="edge mt-3">Tarihi bilinmeyen {n(undated)} kayıt hiçbir yıla sayılmadı.</p>}
         </div>,
         <div key="tur">

@@ -159,7 +159,7 @@ export function nextWindow(progress: SeriesProgress, resume?: { season?: number;
     const lastSeen = (s: SeasonProgress) => s.marks.lastIndexOf('seen')
     if (resume?.season && resume.episode) {
         const s = seasons.find((x) => x.seasonNumber === resume.season)
-        const index = resume.episode - 1
+        const index = resume.episode - 1 - (s?.offset ?? 0)
         const later = seasons.some((x) => x.seasonNumber > resume.season! && x.watched > 0)
         if (s && s.marks[index] === 'open' && lastSeen(s) < index && !later) return { season: s.seasonNumber, index }
     }
