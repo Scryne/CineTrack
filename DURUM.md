@@ -3,7 +3,18 @@
 > **Ne bu dosya:** sertifika değil **envanter**. Ölçülen gerçek durum; "yok" yazan satır kusur değil, kayıt.
 > Kapanış standardı: `ScryneOS/🎯 100-Command-Center/Kapanis-Standardi.md`
 
-**Ölçüm tarihi:** 2026-12-30 (denetim turu 7; ayrıntı ve kanıt `docs/denetim-2026-12-30.md`)
+**Ölçüm tarihi:** 2027-01-01 (arayüz: Şehir; öncesi denetim turu 7, `docs/denetim-2026-12-30.md`)
+
+## 2027-01-01 ölçümü: Şehir arayüzü
+
+- **Kod:** `tsc` 0, `eslint` 0/0, vitest 114/114, `next build` geçti, `npm audit` 0.
+- **Arayüz baştan kuruldu** (`DESIGN.md`): bina dizi, kat sezon, pencere bölüm. Eski işlevlerin yeni yeri ve doğrulaması
+  `docs/arayuz-islev-envanteri.md` sonunda; yerel mod gerçek tarayıcıda, Supabase modu yerel sahte sunucuyla.
+- **Mantık:** gerçek bölüm numarası, 40 yapım sınırının kalkması, atlanan bölümde doğru sıra, Türkiye vizyon tarihi,
+  toplu işarette tarih seçimi, ocakta geçen yılın özeti.
+- **Akıcılık:** 58 binalı şehirde kaydırma, işlemci dört kat yavaşlatılmışken ortalama 7 ms/kare.
+- **Yayında değil:** değişiklikler yerel; canlı site eski arayüzde. `public/banner.png` hâlâ eski arayüzün karesi.
+- **Ölçülmedi:** gerçek Supabase hesabı, gömülü kaynakların oynatması, gerçek telefon.
 
 ## 2026-12-30 ölçümü
 

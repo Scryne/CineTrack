@@ -371,7 +371,7 @@
 @media (min-width: 1024px) {
   .vitrinler { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .vitrinler:has(.vitrin-genis) { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) }
-  .vitrin-genis { grid-area: 1 / 2 / 3 / 3 }
+  .vitrin-genis { grid-area: 1 / 2 / 3 / 3; align-self: start }
 }
 .vitrin { border-radius: 0 0 18px 18px; background: rgb(var(--sheet)); padding: 0 1.25rem 1.25rem; box-shadow: var(--panel-shadow) }
 .vitrin::before {
@@ -435,6 +435,7 @@
 .ufuk-bas .b1, .ufuk-bas .b3, .kunye .b1, .kunye .b3, .acikhava .b1, .acikhava .b3 { display: none }
 @media (max-width: 1023px) {
   .ufuk-bas .gok-isik, .acikhava .gok-isik, .ufuk-bas .b2, .acikhava .b2 { display: none }
+  .duyuru .gok-isik { top: auto; bottom: 11rem; right: 1.5rem; width: 4rem; height: 4rem }
   .ufuk-bas .yildizlar, .ufuk-bas .kuslar { opacity: 0.4 }
   .pencereler { grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)) }
   .pencereler-sik { grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)) }

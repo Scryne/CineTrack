@@ -102,6 +102,12 @@ export function relativeDay(date: Date, today = new Date()): string {
     return date.getFullYear() === today.getFullYear() ? SHORT.format(date) : LONG.format(date)
 }
 
+/** Çıkış cümlesi: yakınsa "yarın çıkıyor, 2 Ocak 2027", uzaksa "21 Şubat 2027 çıkıyor"; aynı tarih iki kez yazılmaz. */
+export function releaseText(date: Date, today = new Date()): string {
+    const n = daysFromToday(date, today)
+    return n >= 0 && n < 7 ? `${relativeDay(date, today)} çıkıyor, ${LONG.format(date)}` : `${LONG.format(date)} çıkıyor`
+}
+
 export const yearOf = (date: string | null | undefined): string | null => /^\d{4}/.exec(date ?? '')?.[0] ?? null
 
 /** Doğum gününe göre tamamlanmış yaş. */

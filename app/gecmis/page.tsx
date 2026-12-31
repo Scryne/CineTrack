@@ -34,7 +34,7 @@ export default function HistoryPage() {
         <div className="page">
             <PageHead
                 title={total ? `Oynatıcıda ${total.toLocaleString('tr-TR')} yapım açtın.` : 'Oynatıcı geçmişi'}
-                action={total > 0 && <Button variant="quiet" icon={Trash2} onClick={() => setClearing(true)}>Geçmişi temizle</Button>}
+                action={total > 0 && <Button icon={Trash2} onClick={() => setClearing(true)}>Geçmişi temizle</Button>}
             >
                 {total ? 'Kaldığın yapıma dön ya da kaydını sil. İzlendi işaretlerin bundan etkilenmez.' : null}
             </PageHead>

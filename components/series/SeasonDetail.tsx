@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Check, CheckCheck, ChevronLeft, ChevronRight, Play, RotateCcw } from 'lucide-react'
 import { airedOf, markEpisodes, unmarkEpisodes } from '@/lib/actions'
-import { formatDate, formatMinutes, hasAired, parseDay, relativeDay, yearOf } from '@/lib/dates'
+import { formatDate, formatMinutes, hasAired, parseDay, releaseText, yearOf } from '@/lib/dates'
 import { getSeasonDetail, getSeriesDetail, type TMDBEpisode } from '@/lib/tmdb'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -158,7 +158,7 @@ function EpisodeRow({ episode: e, seriesId, scene, seen, busy, onToggle }: { epi
                 </h2>
                 <p className="edge mt-1">
                     {[
-                        date ? (aired ? formatDate(e.air_date) : `${relativeDay(date)} çıkıyor, ${formatDate(e.air_date)}`) : 'Tarihi belli değil',
+                        date ? (aired ? formatDate(e.air_date) : releaseText(date)) : 'Tarihi belli değil',
                         formatMinutes(e.runtime),
                         e.vote_average > 0 && `TMDB ${formatScore(e.vote_average)}`,
                     ].filter(Boolean).join(' · ')}

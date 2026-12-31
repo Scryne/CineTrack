@@ -1,7 +1,7 @@
 /** Tarih, ilerleme, takvim, tür, istatistik, hatırlatıcı hesapları. */
 import { resolveMode } from "@/lib/dataMode";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addDays, ageAt, isKnownDate, noonOf, UNKNOWN_DATE, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, startOfWeek } from "@/lib/dates";
+import { addDays, ageAt, isKnownDate, noonOf, UNKNOWN_DATE, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, releaseText, startOfWeek } from "@/lib/dates";
 import { candidateSeasons, episodeName, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
 import { genreIds, genreName, genresFor, translateGenre } from "@/lib/genres";
 import { imagePath, imageUrl } from "@/lib/images";
@@ -46,6 +46,8 @@ describe("tarih", () => {
     });
     it("göreli gün ve yayın durumu", () => {
         expect(relativeDay(addDays(TODAY, 1), TODAY)).toBe("yarın");
+        expect(releaseText(addDays(TODAY, 1), TODAY)).toMatch(/^yarın çıkıyor, \d+ \S+ \d{4}$/);
+        expect(releaseText(addDays(TODAY, 40), TODAY)).toMatch(/^\d+ \S+ \d{4} çıkıyor$/);
         expect(daysFromToday(new Date(2026, 11, 29, 23, 59), TODAY)).toBe(-1);
         expect(hasAired("2026-12-30", TODAY)).toBe(true);
         expect(hasAired("2026-12-31", TODAY)).toBe(false);

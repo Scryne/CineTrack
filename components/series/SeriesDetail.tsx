@@ -1,6 +1,6 @@
 'use client'
 import type { MediaRef } from '@/types'
-import { formatDate, formatMinutes, parseDay, relativeDay, yearOf } from '@/lib/dates'
+import { formatDate, formatMinutes, parseDay, releaseText, yearOf } from '@/lib/dates'
 import { genreName } from '@/lib/genres'
 import { getSeriesDetail, getSeriesExternalIds } from '@/lib/tmdb'
 import { seriesProgress } from '@/lib/progress'
@@ -42,8 +42,7 @@ export function SeriesDetail({ id }: { id: string }) {
                 <Scores average={series.vote_average} votes={series.vote_count} imdbId={ids?.imdb_id} />
                 {next && nextDate && (
                     <p className="mt-4 font-semibold">
-                        {next.season_number}. sezon {next.episode_number}. bölüm {relativeDay(nextDate)} çıkıyor
-                        <span className="font-normal"> · {formatDate(next.air_date)}</span>
+                        {next.season_number}. sezon {next.episode_number}. bölüm {releaseText(nextDate)}
                     </p>
                 )}
                 <MediaActions

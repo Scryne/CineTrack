@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { Check, Play } from 'lucide-react'
-import { formatDate, formatMinutes, parseDay, relativeDay } from '@/lib/dates'
+import { formatMinutes, parseDay, releaseText } from '@/lib/dates'
 import type { Library } from '@/lib/library'
 import { episodeName } from '@/lib/progress'
 import { useNextEpisode } from '@/hooks/useNextEpisode'
@@ -41,7 +41,7 @@ export function NextPanel({ item, lib }: { item: TrackedSeries; lib: Library }) 
                 ) : (
                     <p className="mt-0.5 text-ink-soft">
                         {p.aired === 0 ? 'Henüz yayınlanmadı.' : 'Yayınlanan her bölümü izledin.'}
-                        {coming && day && ` ${coming.season_number}. sezon ${coming.episode_number}. bölüm ${relativeDay(day)}, ${formatDate(coming.air_date)}.`}
+                        {coming && day && ` ${coming.season_number}. sezon ${coming.episode_number}. bölüm ${releaseText(day)}.`}
                     </p>
                 )}
                 {(episode || loading) && (
