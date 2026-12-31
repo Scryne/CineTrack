@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/banner.png" alt="CineTrack ana sayfası: zaman şeridi ve sıradaki bölümler" width="100%" />
+  <img src="public/banner.png" alt="CineTrack: gece bir şehir; her bina bir dizi, her kat bir sezon, yanan her pencere izlenen bir bölüm" width="100%" />
 </p>
 
 # CineTrack
