@@ -8,7 +8,8 @@ import { mediaKey, type Library } from './library'
 import { logger } from './logger'
 import { pool } from './pool'
 import { regularSeasons, seriesProgress, type EpisodeRef } from './progress'
-import { getSeasonDetail, getSeriesDetail, type TMDBSeasonDetail, type TMDBSeriesDetail } from './tmdb'
+import { getSeasonDetail, getSeriesSummary, type TMDBSeasonDetail, type TMDBSeriesSummary } from './tmdb'
+import { askWhen, dateFor, type When } from './when'
 
 /**
  * Arayüzden gelen bütün yazmalar buradan geçer: hata yutulmaz, geri alınabilen işlem "Geri al" taşır ve bütün
@@ -53,8 +54,11 @@ export const toggleWatchlist = (item: MediaRef, lib: Library) =>
         }
     })
 
+/** İşaretlenecek bölüm; yayın günü yalnız "yayın tarihinde izledim" seçilirse yazılır. */
+export type MarkRef = EpisodeRef & { airDate?: string | null }
+
 /** Dizinin yayınlanmış bölümlerinin gerçek numaraları. Sezonu alınamayan için 1..n varsayılır. */
-async function airedEpisodes(series: TMDBSeriesDetail): Promise<EpisodeRef[]> {
+async function airedEpisodes(series: TMDBSeriesSummary): Promise<MarkRef[]> {
     const progress = seriesProgress(series, [])
     const open = regularSeasons(series.seasons).filter(
         (s) => (progress.seasons.find((p) => p.seasonNumber === s.season_number)?.aired ?? 0) > 0
@@ -65,7 +69,7 @@ async function airedEpisodes(series: TMDBSeriesDetail): Promise<EpisodeRef[]> {
         if (detail) {
             return detail.episodes
                 .filter((e) => hasAired(e.air_date))
-                .map((e) => ({ seasonNumber: s.season_number, episodeNumber: e.episode_number }))
+                .map((e) => ({ seasonNumber: s.season_number, episodeNumber: e.episode_number, airDate: e.air_date }))
         }
         const aired = progress.seasons.find((p) => p.seasonNumber === s.season_number)?.aired ?? 0
         return Array.from({ length: aired }, (_, n) => ({ seasonNumber: s.season_number, episodeNumber: n + 1 }))
@@ -99,18 +103,20 @@ export const toggleWatched = (item: MediaRef, lib: Library) =>
             return
         }
         // Dizide işaret, yayınlanmış bölümleri de kapsar; yayınlanmamış bölüm izlendi sayılmaz.
-        let series: TMDBSeriesDetail
+        let series: TMDBSeriesSummary
         try {
-            series = await getSeriesDetail(item.id)
+            series = await getSeriesSummary(item.id)
         } catch {
             notifyError('Bölüm listesi alınamadı, dizi işaretlenmedi. Yeniden dene.')
             return
         }
         const before = lib.episodesBySeries.get(item.id) ?? []
         const added = (await airedEpisodes(series)).filter((e) => !isMarked(before, e))
+        const when = await askWhen({ title: `${item.title}: ${added.length} bölüm`, count: added.length })
+        if (!when) return
         await write(async () => {
-            await db.markEpisodesWatched(item.id, added)
-            await db.markAsWatched(row(item))
+            await db.markEpisodesWatched(item.id, dated(added, when))
+            await db.markAsWatched({ ...row(item), watchedAt: dateFor(when, lastAired(added) ?? series.last_air_date) })
         })
         notify(added.length ? `${item.title}: ${added.length} bölüm izlendi` : `${item.title} izlendi`, () =>
             write(async () => {
@@ -120,19 +126,32 @@ export const toggleWatched = (item: MediaRef, lib: Library) =>
         )
     })
 
-/** Bölümleri işaretler. Biten dizinin son bölümüyse dizi de izlenenlere girer. `true`: dizi tamamlandı. */
-export async function markEpisodes(series: TMDBSeriesDetail, episodes: EpisodeRef[], lib: Library, message: string) {
+const dated = (episodes: MarkRef[], when: When) =>
+    episodes.map((e) => ({ seasonNumber: e.seasonNumber, episodeNumber: e.episodeNumber, watchedAt: dateFor(when, e.airDate) }))
+const lastAired = (episodes: MarkRef[]) => episodes.reduce<string | null>((last, e) => (e.airDate && e.airDate > (last ?? '') ? e.airDate : last), null)
+
+/**
+ * Bölümleri işaretler; birden çoksa ne zaman izlendiği sorulur. Biten dizinin son bölümüyse dizi de izlenenlere girer.
+ * `true`: dizi tamamlandı, `null`: vazgeçildi ya da yazılamadı.
+ */
+export async function markEpisodes(series: TMDBSeriesSummary, episodes: MarkRef[], lib: Library, message: string): Promise<boolean | null> {
     let finished = false
+    let cancelled = false
     const id = String(series.id)
     const item: MediaRef = { id, type: 'dizi', title: series.name, posterPath: series.poster_path }
     const ok = await attempt(async () => {
         const before = lib.episodesBySeries.get(id) ?? []
         const added = episodes.filter((e) => !isMarked(before, e))
+        const when = await askWhen({ title: message, count: added.length })
+        if (!when) {
+            cancelled = true
+            return
+        }
         finished =
             seriesProgress(series, [...before, ...added]).finished && !lib.watchedAt.has(mediaKey('dizi', id))
         await write(async () => {
-            await db.markEpisodesWatched(id, added)
-            if (finished) await db.markAsWatched(item)
+            await db.markEpisodesWatched(id, dated(added, when))
+            if (finished) await db.markAsWatched({ ...item, watchedAt: dateFor(when, lastAired(added)) })
         })
         notify(finished ? `${series.name} tamamlandı` : message, () =>
             write(async () => {
@@ -141,7 +160,7 @@ export async function markEpisodes(series: TMDBSeriesDetail, episodes: EpisodeRe
             })
         )
     })
-    return ok && finished
+    return ok && !cancelled ? finished : null
 }
 
 export const unmarkEpisodes = (seriesId: string, episodes: EpisodeRef[], lib: Library, message: string) =>
@@ -151,10 +170,10 @@ export const unmarkEpisodes = (seriesId: string, episodes: EpisodeRef[], lib: Li
         notify(message, () => write(() => db.markEpisodesWatched(seriesId, removed)))
     })
 
-export const airedOf = (season: TMDBSeasonDetail): EpisodeRef[] =>
+export const airedOf = (season: TMDBSeasonDetail): MarkRef[] =>
     season.episodes
         .filter((e) => hasAired(e.air_date))
-        .map((e) => ({ seasonNumber: season.season_number, episodeNumber: e.episode_number }))
+        .map((e) => ({ seasonNumber: season.season_number, episodeNumber: e.episode_number, airDate: e.air_date }))
 
 export const setRating = (item: MediaRef, value: number | null, lib: Library) =>
     attempt(async () => {

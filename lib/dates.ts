@@ -13,6 +13,14 @@ export function parseDay(value: string | null | undefined): Date | null {
     return date.getMonth() === mo - 1 && date.getDate() === d ? date : null
 }
 
+/**
+ * "Tarihi bilmiyorum" işareti. Sütun boş bırakılamaz: yerel depo ve veritabanı boşu "şimdi" ile doldurur. Eski sürüm
+ * de bu değeri tarih olarak okuyabildiği için yedekler iki yönde açılır.
+ */
+export const UNKNOWN_DATE = new Date(0).toISOString()
+export const isKnownDate = (iso: string | null | undefined): iso is string =>
+    typeof iso === 'string' && new Date(iso).getTime() > 24 * 60 * 60 * 1000
+
 /** Yerel günün anahtarı: "YYYY-MM-DD". */
 export function dayKey(date: Date): string {
     const p = (n: number) => String(n).padStart(2, '0')
@@ -27,6 +35,12 @@ export function dayKeyOf(iso: string): string | null {
 
 export function startOfDay(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
+/** Yayın gününün öğlesi: saat dilimi değişse de gün kaymaz. */
+export function noonOf(day: string | null | undefined): string {
+    const d = parseDay(day)
+    return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).toISOString() : UNKNOWN_DATE
 }
 
 /** Takvim günü ekler (yaz saati geçişinde de tam gün). */

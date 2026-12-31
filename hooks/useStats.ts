@@ -3,13 +3,13 @@ import type { Library } from '@/lib/library'
 import { pool } from '@/lib/pool'
 import { trackedSeriesIds } from '@/lib/library'
 import { DEFAULT_EPISODE_MINUTES, type FilmInfo, type SeriesInfo } from '@/lib/stats'
-import { getMovieDetail, getSeriesDetail, type TMDBSeriesDetail } from '@/lib/tmdb'
+import { getMovieDates, getSeriesSummary, type TMDBSeriesSummary } from '@/lib/tmdb'
 import { useAsync } from './useAsync'
 
-const MAX_FILMS = 80
-const MAX_SERIES = 40
+/** Süre ve tür için sorulan film sayısı; fazlası ortalamayla tamamlanır ve arayüz bunu söyler. */
+const MAX_FILMS = 200
 
-export const episodeMinutes = (s: TMDBSeriesDetail) =>
+export const episodeMinutes = (s: TMDBSeriesSummary) =>
     s.episode_run_time?.[0] || s.last_episode_to_air?.runtime || DEFAULT_EPISODE_MINUTES
 
 export interface MediaInfo { films: Map<string, FilmInfo>; series: Map<string, SeriesInfo> }
@@ -18,11 +18,11 @@ export interface MediaInfo { films: Map<string, FilmInfo>; series: Map<string, S
 export function useMediaInfo(lib: Library | null) {
     const films = lib?.watched.filter((w) => w.type === 'film').slice(0, MAX_FILMS).map((w) => w.id) ?? []
     const series = lib
-        ? trackedSeriesIds(lib).filter((id) => lib.episodesBySeries.has(id) || lib.watchedAt.has(`dizi:${id}`)).slice(0, MAX_SERIES)
+        ? trackedSeriesIds(lib).filter((id) => lib.episodesBySeries.has(id) || lib.watchedAt.has(`dizi:${id}`))
         : []
     const key = lib ? `bilgi:${[...films].sort().join(',')}|${[...series].sort().join(',')}` : null
     const query = useAsync(key, async (): Promise<MediaInfo> => {
-        const [f, s] = await Promise.all([pool(films, 6, getMovieDetail), pool(series, 6, getSeriesDetail)])
+        const [f, s] = await Promise.all([pool(films, 6, getMovieDates), pool(series, 6, getSeriesSummary)])
         return {
             films: new Map(films.flatMap((id, i) => {
                 const d = f.results[i]

@@ -67,7 +67,7 @@ function MySeries() {
                 {groups.devam.length ? 'Sıradaki bölümü işaretle, şerit bir kare ilerlesin.' : null}
             </PageHead>
             {tracked.failed > 0 && <PartialNotice onRetry={tracked.reload}>{tracked.failed} dizinin bilgisi gelmedi; aşağıda eksik.</PartialNotice>}
-            {tracked.hidden > 0 && <p className="mb-2 text-sm text-ink-mute">En son dokunduğun 40 dizi gösteriliyor; {tracked.hidden} dizi daha Koleksiyon’da.</p>}
+            {tracked.pending > 0 && <p role="status" className="mb-2 text-sm text-ink-mute">{tracked.pending} dizi daha yükleniyor.</p>}
             {tracked.error ? (
                 <ErrorState error={tracked.error} onRetry={tracked.reload} />
             ) : (

@@ -1,15 +1,17 @@
 /** Tarih, ilerleme, takvim, tür, istatistik, hatırlatıcı hesapları. */
 import { resolveMode } from "@/lib/dataMode";
-import { describe, expect, it } from "vitest";
-import { addDays, ageAt, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, startOfWeek } from "@/lib/dates";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { addDays, ageAt, isKnownDate, noonOf, UNKNOWN_DATE, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, startOfWeek } from "@/lib/dates";
 import { candidateSeasons, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
 import { genreIds, genreName, genresFor, translateGenre } from "@/lib/genres";
 import { imagePath, imageUrl } from "@/lib/images";
-import { computeStats, inYear, monthlyCounts } from "@/lib/stats";
+import { computeStats, inYear, monthlyCounts, undatedCount } from "@/lib/stats";
+import { findNextEpisode } from "@/lib/nextEpisode";
+import { dateFor } from "@/lib/when";
 import { getCinemaPersonality } from "@/lib/cinema-personality";
-import { diary, episodesLabel, indexLibrary, trackedSeriesIds } from "@/lib/library";
+import { diary, episodesLabel, indexLibrary, lastWatchedAt, trackedSeriesIds } from "@/lib/library";
 import { nextReminder, reminderMessage } from "@/lib/notifications";
-import { seasonsToLoad, seriesReleases } from "@/lib/schedule";
+import { filmDay, seasonsToLoad, seriesReleases } from "@/lib/schedule";
 import { buildDiscoverParams, type TMDBEpisode, type TMDBSeasonDetail, type TMDBSeriesDetail } from "@/lib/tmdb";
 
 const TODAY = new Date(2026, 11, 30, 15, 0); // çarşamba
@@ -97,7 +99,57 @@ describe("dizi ilerlemesi", () => {
     });
 });
 
+describe("bölüm bölüm durum", () => {
+    const marks = (over: Partial<TMDBSeriesDetail>, watched: { seasonNumber: number; episodeNumber: number }[], n = 2) =>
+        seriesProgress(series(over), watched, TODAY).seasons.find((s) => s.seasonNumber === n)!.marks.join(" ");
+    it("şerit gerçek bölüm numarasını çizer: yalnız 3. bölüm izlendiyse üçüncü kare dolar", () => {
+        expect(marks({}, seen(2, 3, 3))).toBe("open open seen open unaired unaired unaired unaired");
+    });
+    it("erken işaretlenen bölüm kendi yerinde durur, aradaki yayınlanmamış kalır", () => {
+        expect(marks({}, seen(2, 7, 7))).toBe("open open open open unaired unaired seen unaired");
+    });
+    it("numarası sezonlar arasında süren dizide yer kaymaz", () => {
+        const anime = { last_episode_to_air: ep(2, 14, "2026-12-23"), next_episode_to_air: null };
+        expect(marks(anime, seen(2, 12, 12))).toBe("open seen open open unaired unaired unaired unaired");
+    });
+    it("TMDB sezonu yeniden numaralarsa eski işaret kaybolmaz", () => {
+        const p = seriesProgress(series(), [...seen(2, 1, 2), ...seen(2, 40, 40)], TODAY).seasons[1];
+        expect(p.watched).toBe(3);
+        expect(p.marks).toHaveLength(8);
+    });
+});
+
+describe("sıradaki bölüm ve yarım kalan kayıt", () => {
+    afterEach(() => void vi.unstubAllGlobals());
+    const answer = () =>
+        vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+            const n = Number(decodeURIComponent(String(input)).match(/season\/(\d+)/)?.[1]);
+            return new Response(JSON.stringify(season(n, (n === 1 ? seen(1, 1, 10) : seen(2, 1, 4)).map((e) => ep(n, e.episodeNumber)))));
+        }));
+    const next = async (watched: ReturnType<typeof seen>, resume: { season: number; episode: number }) => {
+        answer();
+        const e = await findNextEpisode("7", seriesProgress(series(), watched, TODAY), watched, resume);
+        return e && `S${e.season_number} B${e.episode_number}`;
+    };
+    it("yarım kalan bölüm izlenmediyse öne geçer", async () => {
+        expect(await next(seen(1, 1, 3), { season: 1, episode: 4 })).toBe("S1 B4");
+    });
+    it("ondan sonrakiler izlendiyse kayıt eskimiştir: sıradaki, son izlenenin arkası", async () => {
+        expect(await next([...seen(1, 1, 3), ...seen(1, 5, 7)], { season: 1, episode: 4 })).toBe("S1 B8");
+        expect(await next([...seen(1, 1, 3), ...seen(2, 1, 2)], { season: 1, episode: 4 })).toBe("S2 B3");
+    });
+});
+
 describe("takvim", () => {
+    it("filmde Türkiye vizyonu varsa o gün, yoksa ana tarih ve öyle olduğu", () => {
+        const dates = (iso_3166_1: string, ...d: [string, number][]) => ({ iso_3166_1, release_dates: d.map(([release_date, type]) => ({ release_date, type })) });
+        const release_dates = { results: [dates("US", ["2027-01-08T00:00:00.000Z", 3]), dates("TR", ["2027-03-01T00:00:00.000Z", 4], ["2027-01-22T00:00:00.000Z", 3])] };
+        expect(filmDay({ release_date: "2027-01-08", release_dates })).toEqual({ day: "2027-01-22", local: true });
+        // Yalnız dijital tarihi olan TR kaydı vizyon sayılmaz.
+        expect(filmDay({ release_date: "2027-01-08", release_dates: { results: [dates("TR", ["2027-03-01T00:00:00.000Z", 4])] } })).toEqual({ day: "2027-01-08", local: false });
+        expect(filmDay({ release_date: "2027-01-08" })).toEqual({ day: "2027-01-08", local: false });
+        expect(filmDay({ release_date: "" })).toBeNull();
+    });
     it("tarihsiz bölüm girmez; süren ve son sezon yüklenir", () => {
         expect(seriesReleases(series(), [season(2, [ep(2, 5, "2027-01-06"), ep(2, 6, null)])])).toMatchObject([{ day: "2027-01-06", episodeNumber: 5, title: "Dizi" }]);
         expect(seasonsToLoad(series(), TODAY)).toEqual([2]);
@@ -146,6 +198,39 @@ describe("istatistik", () => {
     it("puanı olmayan kullanıcı düşük puancı sayılmaz", () => {
         expect(getCinemaPersonality({ films: 20, series: 0, episodes: 0, averageRating: null, topGenre: null }).label).toBe("Film Sever");
         expect(getCinemaPersonality({ films: 20, series: 0, episodes: 0, averageRating: 3, topGenre: null }).label).toBe("Cesur Kaşif");
+    });
+});
+
+describe("tarihi bilinmeyen kayıt", () => {
+    it("seçim doğru tarihe çevrilir", () => {
+        expect(dateFor("bugun", "2020-01-01")).toBeUndefined();
+        expect(dayKey(new Date(dateFor("yayin", "2020-01-01")!))).toBe("2020-01-01");
+        expect(dateFor("yayin", null)).toBe(UNKNOWN_DATE);
+        expect(dateFor("bilinmiyor", "2020-01-01")).toBe(UNKNOWN_DATE);
+        expect(isKnownDate(UNKNOWN_DATE) || isKnownDate("bozuk") || isKnownDate(null)).toBe(false);
+        expect(isKnownDate(noonOf("1994-09-22"))).toBe(true);
+    });
+    it("izlenmiş sayılır ama yıla, aya, günlüğe ve son izlenene girmez", () => {
+        const episodes = [we("9", 1, 1, UNKNOWN_DATE), we("9", 1, 2, UNKNOWN_DATE), we("5", 1, 1)];
+        const watched = [w("9", "dizi", UNKNOWN_DATE), w("3", "film", UNKNOWN_DATE)];
+        const lib = indexLibrary({ watchlist: [], watched, episodes, ratings: [], progress: [], lists: [], tags: [] });
+        expect(computeStats(watched, episodes, new Map(), new Map()).episodes).toBe(3);
+        expect(inYear(watched, episodes, 1970)).toEqual({ watched: [], episodes: [] });
+        expect(inYear(watched, episodes, 2026).episodes).toHaveLength(1);
+        expect(monthlyCounts(watched, episodes).reduce((a, b) => a + b)).toBe(1);
+        expect(undatedCount(watched, episodes)).toBe(3);
+        expect(diary(lib).map((d) => d.id)).toEqual(["5"]);
+        expect(lastWatchedAt(lib, "9")).toBeNull();
+        expect(trackedSeriesIds(lib)).toEqual(["5", "9"]);
+    });
+});
+
+describe("boş arşiv", () => {
+    const none = { watchlist: [], watched: [], episodes: [], ratings: [], progress: [], lists: [], tags: [] };
+    it("yalnız özel listesi ya da etiketi olan kullanıcı boş sayılmaz", () => {
+        expect(indexLibrary(none).isEmpty).toBe(true);
+        expect(indexLibrary({ ...none, lists: [{ id: "l", name: "Kış", items: [] }] as never }).isEmpty).toBe(false);
+        expect(indexLibrary({ ...none, tags: [{ id: "t", tag: "gece", type: "film", tmdb_id: "1" }] as never }).isEmpty).toBe(false);
     });
 });
 

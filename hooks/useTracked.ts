@@ -1,41 +1,51 @@
 'use client'
 import { useMemo } from 'react'
 import { trackedSeriesIds, type Library } from '@/lib/library'
-import { loadReleases, loadSeriesDetails, MAX_TRACKED_SERIES } from '@/lib/schedule'
+import { FIRST_BATCH, loadReleases, loadSeriesDetails } from '@/lib/schedule'
 import { seriesProgress, type SeriesProgress } from '@/lib/progress'
-import type { TMDBSeriesDetail } from '@/lib/tmdb'
+import type { TMDBSeriesSummary } from '@/lib/tmdb'
 import { useAsync } from './useAsync'
 
 export interface TrackedSeries {
     id: string
-    detail: TMDBSeriesDetail
+    detail: TMDBSeriesSummary
     progress: SeriesProgress
 }
 
-/** Takip edilen dizilerin künyesi ve ilerlemesi, en son dokunulan başta. */
+const keyOf = (ids: string[]) => [...ids].sort().join(',')
+
+/**
+ * Takip edilen dizilerin künyesi ve ilerlemesi, en son dokunulan başta. İlk parti gelince ekran açılır; geri kalanı
+ * arkadan yüklenir ve `pending` kaç dizinin yolda olduğunu söyler.
+ */
 export function useTracked(lib: Library | null) {
     const ids = useMemo(() => (lib ? trackedSeriesIds(lib) : []), [lib])
     // Sıra değişince değil, dizi eklenip çıkınca yeniden yüklenir.
-    const key = lib ? `diziler:${[...ids].slice(0, MAX_TRACKED_SERIES).sort().join(',')}` : null
-    const { data, previous, loading, error, reload } = useAsync(key, () => loadSeriesDetails(ids))
-    const loaded = data ?? previous
+    const first = useAsync(lib ? `diziler:${keyOf(ids.slice(0, FIRST_BATCH))}` : null, () => loadSeriesDetails(ids.slice(0, FIRST_BATCH)))
+    const head = first.data ?? first.previous
+    const more = ids.length > FIRST_BATCH
+    const rest = useAsync(head && more ? `diziler+:${keyOf(ids)}` : null, () => loadSeriesDetails(ids.slice(FIRST_BATCH)))
+    const tail = rest.data ?? rest.previous
 
     const series = useMemo((): TrackedSeries[] => {
-        if (!loaded || !lib) return []
-        const byId = new Map(loaded.series.map((s) => [String(s.id), s]))
+        if (!head || !lib) return []
+        const byId = new Map([...(tail?.series ?? []), ...head.series].map((s) => [String(s.id), s]))
         return ids.flatMap((id) => {
             const detail = byId.get(id)
             return detail ? [{ id, detail, progress: seriesProgress(detail, lib.episodesBySeries.get(id) ?? []) }] : []
         })
-    }, [loaded, lib, ids])
+    }, [head, tail, lib, ids])
 
     return {
         series,
-        loading: loading && !loaded,
-        error,
-        failed: loaded?.failed ?? 0,
-        hidden: Math.max(0, ids.length - MAX_TRACKED_SERIES),
-        reload,
+        loading: first.loading && !head,
+        error: first.error,
+        failed: (head?.failed ?? 0) + (more ? tail?.failed ?? 0 : 0),
+        pending: more && !tail ? ids.length - FIRST_BATCH : 0,
+        reload: () => {
+            first.reload()
+            if (more) rest.reload()
+        },
     }
 }
 
@@ -45,8 +55,7 @@ export function useReleases(lib: Library | null, series: TrackedSeries[], ready:
         () => (lib ? lib.watchlist.filter((i) => i.type === 'film').map((i) => i.id) : []),
         [lib]
     )
-    const key =
-        lib && ready ? `cikis:${series.map((s) => s.id).sort().join(',')}|${[...filmIds].sort().join(',')}` : null
+    const key = lib && ready ? `cikis:${keyOf(series.map((s) => s.id))}|${keyOf(filmIds)}` : null
     const { data, previous, loading, reload } = useAsync(key, () =>
         loadReleases(series.map((s) => s.detail), filmIds)
     )

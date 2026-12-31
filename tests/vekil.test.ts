@@ -30,6 +30,13 @@ describe("TMDB vekili", () => {
         expect(u.searchParams.get("api_key")).toBe("gizli-anahtar");
     });
 
+    it("vizyon tarihlerini tek başına ya da künyeyle verir", async () => {
+        for (const append_to_response of ["release_dates", "credits,videos,release_dates"]) {
+            fetchMock.mockResolvedValueOnce(json({ id: 1 }));
+            expect((await callTmdb(q({ endpoint: "/movie/1", append_to_response }))).status).toBe(200);
+        }
+    });
+
     it.each<{ [k: string]: string }>([
         { endpoint: "/account" },
         { endpoint: "/movie/603/../../account" },

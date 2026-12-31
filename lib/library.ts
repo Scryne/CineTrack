@@ -1,7 +1,7 @@
 import type { MediaRef, MediaType } from '@/types'
 import * as db from './db'
 import type { RatingItem, WatchProgress, WatchedEpisode, WatchedItem, WatchlistItem } from './db'
-import { dayKeyOf } from './dates'
+import { dayKeyOf, isKnownDate } from './dates'
 
 export type CustomList = {
     id: string
@@ -51,7 +51,7 @@ export function indexLibrary(t: LibraryTables): Library {
         watchedAt: new Map(t.watched.map((i) => [mediaKey(i.type, i.id), i.watchedAt])),
         rating: new Map(t.ratings.map((i) => [mediaKey(i.type, i.id), i.rating])),
         episodesBySeries,
-        isEmpty: [t.watchlist, t.watched, t.episodes, t.ratings, t.progress].every((rows) => rows.length === 0),
+        isEmpty: [t.watchlist, t.watched, t.episodes, t.ratings, t.progress, t.lists, t.tags].every((rows) => rows.length === 0),
     }
 }
 
@@ -81,12 +81,13 @@ export function trackedSeriesIds(lib: Library): string[] {
     return [...last].sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0)).map(([id]) => id)
 }
 
-/** Son izleme tarihi: bölüm ya da "izlendi" işareti. */
+/** Son izleme tarihi: bölüm ya da "izlendi" işareti. Tarihi bilinmeyenler sayılmaz. */
 export function lastWatchedAt(lib: Library, seriesId: string): string | null {
     const dates = (lib.episodesBySeries.get(seriesId) ?? []).map((e) => e.watchedAt)
     const mark = lib.watchedAt.get(mediaKey('dizi', seriesId))
     if (mark) dates.push(mark)
-    return dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : null
+    const known = dates.filter(isKnownDate)
+    return known.length ? known.reduce((a, b) => (a > b ? a : b)) : null
 }
 
 export interface DiaryEntry {
@@ -97,17 +98,17 @@ export interface DiaryEntry {
     episodes: { seasonNumber: number; episodeNumber: number }[]
 }
 
-/** Gün gün ne izlendi: filmler tek tek, bölümler dizi başına bir satırda. En yeni gün başta. */
+/** Gün gün ne izlendi (tarihi bilinmeyenler girmez): filmler tek tek, bölümler dizi başına bir satırda. En yeni gün başta. */
 export function diary(lib: Library): DiaryEntry[] {
     const entries = new Map<string, DiaryEntry>()
     for (const w of lib.watched) {
         // Bölümleriyle birlikte işaretlenen dizi zaten bölüm satırında görünür.
         if (w.type === 'dizi' && lib.episodesBySeries.has(w.id)) continue
-        const day = dayKeyOf(w.watchedAt)
+        const day = isKnownDate(w.watchedAt) && dayKeyOf(w.watchedAt)
         if (day) entries.set(`${day}|${w.type}|${w.id}`, { day, type: w.type, id: w.id, episodes: [] })
     }
     for (const e of lib.episodes) {
-        const day = dayKeyOf(e.watchedAt)
+        const day = isKnownDate(e.watchedAt) && dayKeyOf(e.watchedAt)
         if (!day) continue
         const key = `${day}|dizi|${e.seriesId}`
         const entry = entries.get(key) ?? { day, type: 'dizi' as const, id: e.seriesId, episodes: [] }

@@ -3,7 +3,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { Compass, Search, Trash2 } from 'lucide-react'
 import type { MediaRef, MediaType } from '@/types'
 import { deleteList } from '@/lib/actions'
-import { formatDate } from '@/lib/dates'
+import { formatDate, isKnownDate } from '@/lib/dates'
 import type { CustomList, Library } from '@/lib/library'
 import { fold } from '@/lib/utils'
 import { mediaKey, waitingCount } from '@/lib/library'
@@ -60,7 +60,7 @@ function Shelf({ tab, lib }: { tab: 'liste' | 'izlenen'; lib: Library }) {
     const tag = params.get('etiket') ?? ''
 
     const source = useMemo<Item[]>(
-        () => (tab === 'liste' ? lib.watchlist.map((i) => ({ ...i, at: i.addedAt })) : lib.watched.map((i) => ({ ...i, at: i.watchedAt }))),
+        () => (tab === 'liste' ? lib.watchlist.map((i) => ({ ...i, at: i.addedAt })) : lib.watched.map((i) => ({ ...i, at: isKnownDate(i.watchedAt) ? i.watchedAt : null }))),
         [tab, lib]
     )
     const tagged = useMemo(() => new Set(lib.tags.filter((t) => t.tag === tag).map((t) => `${t.type}:${t.tmdb_id}`)), [lib.tags, tag])
@@ -76,14 +76,16 @@ function Shelf({ tab, lib }: { tab: 'liste' | 'izlenen'; lib: Library }) {
                 (!tag || tagged.has(mediaKey(i.type, i.id))) &&
                 (!q || fold(i.title).includes(q))
         )
-        const time = (i: Item) => i.at ?? ''
         const rating = (i: Item) => lib.rating.get(mediaKey(i.type, i.id)) ?? 0
         return list.sort((a, b) =>
             sort === 'ad'
                 ? a.title.localeCompare(b.title, 'tr')
                 : sort === 'puan'
                   ? rating(b) - rating(a)
-                  : (time(a) < time(b) ? 1 : -1) * (sort === 'eski' ? -1 : 1)
+                  : // Tarihi bilinmeyenler iki sırada da sonda durur.
+                    !a.at || !b.at
+                    ? Number(!a.at) - Number(!b.at)
+                    : a.at.localeCompare(b.at) * (sort === 'eski' ? 1 : -1)
         )
     }, [source, type, tag, tagged, query, sort, lib.rating])
 

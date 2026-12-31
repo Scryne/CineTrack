@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Bookmark, Check, Play } from 'lucide-react'
 import type { MediaRef } from '@/types'
 import { toggleWatched, toggleWatchlist } from '@/lib/actions'
-import { formatDate } from '@/lib/dates'
+import { formatDate, isKnownDate } from '@/lib/dates'
 import { mediaKey } from '@/lib/library'
 import { useLibrary } from '@/hooks/useLibrary'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -34,7 +34,7 @@ export function MediaActions({ item, play }: { item: MediaRef; play: { href: str
                 <Organize item={item} />
                 <ButtonLink icon={Play} href={play.href}>{play.label}</ButtonLink>
             </div>
-            {at && <p className="edge mt-2">{formatDate(at)} tarihinde işaretledin</p>}
+            {at && <p className="edge mt-2">{isKnownDate(at) ? `${formatDate(at)} tarihinde izledin` : 'İzledin, tarihi kayıtlı değil'}</p>}
             <div className="mt-5"><RatingInput item={item} /></div>
         </>
     )

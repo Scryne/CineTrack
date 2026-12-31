@@ -106,6 +106,9 @@
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
   }
+  .choice {
+    @apply flex w-full flex-col items-start gap-0.5 rounded-control border border-line bg-paper px-4 py-3 text-left transition-colors hover:border-ink-mute;
+  }
   .skeleton {
     @apply animate-pulse rounded-frame bg-well;
   }

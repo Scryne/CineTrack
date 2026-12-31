@@ -7,7 +7,7 @@ const LANGUAGE = "tr-TR";
 const FALLBACK_LANGUAGE = "en-US";
 const TIMEOUT_MS = 15_000;
 const CACHE_MS = 5 * 60 * 1000;
-const CACHE_MAX = 200;
+const CACHE_MAX = 1500;
 
 /** Ekranın doğru şeyi söyleyebilmesi için hatanın türü: "yok" ile "ulaşılamadı" aynı şey değildir. */
 export class TmdbError extends Error {
@@ -166,7 +166,9 @@ export interface TMDBMovieDetail {
     similar?: {
         results: TMDBMovieResult[];
     };
+    release_dates?: { results: { iso_3166_1: string; release_dates: { release_date: string; type: number }[] }[] };
 }
+export type TMDBMovieSummary = Omit<TMDBMovieDetail, "credits" | "videos" | "similar">;
 
 export interface TMDBSeriesDetail {
     id: number;
@@ -195,6 +197,8 @@ export interface TMDBSeriesDetail {
         results: TMDBVideo[];
     };
 }
+
+export type TMDBSeriesSummary = Omit<TMDBSeriesDetail, "credits" | "videos">;
 
 export interface TMDBSeasonDetail {
     id: number;
@@ -290,9 +294,13 @@ export const getTrendingAll = async () =>
     (await list<AnyResult & { media_type?: string }>("/trending/all/week")).filter((r) => r.media_type !== "person");
 
 export const getMovieDetail = (id: string) =>
-    tmdbFetchWithFallback<TMDBMovieDetail>(`/movie/${id}`, { append_to_response: "credits,videos" });
+    tmdbFetchWithFallback<TMDBMovieDetail>(`/movie/${id}`, { append_to_response: "credits,videos,release_dates" });
 export const getSeriesDetail = (id: string) =>
     tmdbFetchWithFallback<TMDBSeriesDetail>(`/tv/${id}`, { append_to_response: "credits,videos" });
+/** Künyesiz, tek istek: takip listesi ve takvim yüzlerce yapım yükler, oyuncu ve video gerekmez. */
+export const getSeriesSummary = (id: string) => tmdbFetch<TMDBSeriesSummary>(`/tv/${id}`);
+export const getMovieDates = (id: string) =>
+    tmdbFetch<TMDBMovieSummary>(`/movie/${id}`, { append_to_response: "release_dates" });
 export const getSeriesExternalIds = (id: string) =>
     tmdbFetch<{ imdb_id: string | null }>(`/tv/${id}/external_ids`);
 export const getSeasonDetail = (seriesId: string, seasonNumber: number) =>

@@ -30,7 +30,7 @@ const ALLOWED_PARAMS: Record<string, RegExp> = {
     language: /^[a-z]{2}(-[A-Z]{2})?$/,
     query: /^[\s\S]{1,120}$/,
     page: /^([1-9]\d?|[1-4]\d\d|500)$/,
-    append_to_response: /^(credits,videos|combined_credits)$/,
+    append_to_response: /^(credits,videos(,release_dates)?|release_dates|combined_credits)$/,
     region: /^[A-Z]{2}$/,
     timezone: /^[A-Za-z]+\/[A-Za-z_]+$/,
     sort_by: /^(popularity|vote_average|primary_release_date|first_air_date|revenue)\.(asc|desc)$/,

@@ -3,6 +3,9 @@ import { hasAired } from './dates'
 
 export type EpisodeRef = { seasonNumber: number; episodeNumber: number }
 
+/** Bir bölümün durumu: izlendi, yayınlandı ama izlenmedi, yayınlanmadı. */
+export type Mark = 'seen' | 'open' | 'unaired'
+
 export interface SeasonProgress {
     seasonNumber: number
     name: string
@@ -10,6 +13,8 @@ export interface SeasonProgress {
     /** Yayınlanan bölüm sayısı. */
     aired: number
     watched: number
+    /** Bölüm bölüm durum, bölüm sırasıyla: 3. bölüm izlendiyse üçüncü öge izlendi. */
+    marks: Mark[]
 }
 
 export interface SeriesProgress {
@@ -32,7 +37,22 @@ export const isOver = (status: string | undefined) => status === 'Ended' || stat
 export const regularSeasons = <T extends { season_number: number; episode_count: number }>(seasons: T[]): T[] =>
     seasons.filter((s) => s.season_number > 0 && s.episode_count > 0)
 
-function airedCount(series: SeriesLike, season: SeriesLike['seasons'][number], today: Date): number {
+/**
+ * Sezonun ilk bölümünden önceki numara. Çoğu dizide 0; bazı animelerde numara sezonlar arasında sürer (21. sezonun ilk
+ * bölümü 892). Bunu bölüm sayısını aşan bir numara ele verir; o zaman önceki sezonların toplamı kullanılır.
+ */
+function numberOffset(series: SeriesLike, season: SeriesLike['seasons'][number], seen: number[]): number {
+    const last = series.last_episode_to_air
+    const numbers = last?.season_number === season.season_number ? [...seen, last.episode_number] : seen
+    const [low, high] = [Math.min(...numbers), Math.max(...numbers)]
+    if (!numbers.length || high <= season.episode_count) return 0
+    const before = regularSeasons(series.seasons)
+        .filter((s) => s.season_number < season.season_number)
+        .reduce((n, s) => n + s.episode_count, 0)
+    return low > before && high <= before + season.episode_count ? before : Math.max(0, Math.min(low - 1, high - season.episode_count))
+}
+
+function airedCount(series: SeriesLike, season: SeriesLike['seasons'][number], offset: number, today: Date): number {
     const last = series.last_episode_to_air
     if (!last) {
         // Eski yanıtlarda alan yok: biten dizide hepsi, sürende tarihi gelmiş sezonlar yayınlanmış sayılır.
@@ -41,9 +61,7 @@ function airedCount(series: SeriesLike, season: SeriesLike['seasons'][number], t
     if (last.season_number === 0) return hasAired(season.air_date, today) ? season.episode_count : 0
     if (season.season_number < last.season_number) return season.episode_count
     if (season.season_number > last.season_number) return 0
-    // Bazı animelerde bölüm numarası sezonlar arasında sürer (ör. 21. sezonun ilk bölümü 892); o zaman sayı sezon
-    // boyunu aşar ve tek güvenilir bilgi sezonun toplamıdır.
-    return Math.min(last.episode_number, season.episode_count)
+    return Math.min(last.episode_number - offset, season.episode_count)
 }
 
 export function seriesProgress(series: SeriesLike, watched: EpisodeRef[], today = new Date()): SeriesProgress {
@@ -55,14 +73,29 @@ export function seriesProgress(series: SeriesLike, watched: EpisodeRef[], today 
         bySeason.set(e.seasonNumber, set)
     }
     const seasons = regularSeasons(series.seasons ?? []).map((s): SeasonProgress => {
-        const seen = bySeason.get(s.season_number)?.size ?? 0
+        const seen = [...(bySeason.get(s.season_number) ?? [])]
+        const offset = numberOffset(series, s, seen)
+        const aired = airedCount(series, s, offset, today)
+        const marks = Array.from({ length: s.episode_count }, (_, i): Mark => (i < aired ? 'open' : 'unaired'))
+        const outside: number[] = []
+        for (const n of seen) {
+            if (n - offset >= 1 && n - offset <= marks.length) marks[n - offset - 1] = 'seen'
+            else outside.push(n)
+        }
+        // TMDB sezonu yeniden numaraladıysa eski işaret kaybolmaz; ilk boş yere düşer.
+        for (let i = 0; outside.length && i < marks.length; i++) {
+            if (marks[i] === 'seen') continue
+            marks[i] = 'seen'
+            outside.pop()
+        }
         return {
             seasonNumber: s.season_number,
             name: s.name,
             total: s.episode_count,
-            // Kullanıcı erken izleyip işaretlediyse yayınlanan sayısı izlenenden az olamaz.
-            aired: Math.max(airedCount(series, s, today), Math.min(seen, s.episode_count)),
-            watched: Math.min(seen, s.episode_count),
+            // Yayınlanmadan işaretlenen bölüm de yayınlanmış sayılır.
+            aired: marks.filter((m) => m !== 'unaired').length,
+            watched: marks.filter((m) => m === 'seen').length,
+            marks,
         }
     })
     const sum = (k: 'total' | 'aired' | 'watched') => seasons.reduce((n, s) => n + s[k], 0)

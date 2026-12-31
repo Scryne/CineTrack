@@ -7,6 +7,7 @@ import { STORE_EVENT } from '@/lib/localClient'
 import { loadLibrary, trackedSeriesIds } from '@/lib/library'
 import { logger } from '@/lib/logger'
 import { lastReminderDay, nextReminder, notificationPermission, rememberReminder, reminderMessage, showReminder } from '@/lib/notifications'
+import { WhenDialog } from './WhenDialog'
 import { seriesProgress } from '@/lib/progress'
 import { loadReleases, loadSeriesDetails } from '@/lib/schedule'
 
@@ -68,6 +69,8 @@ export function ClientSetup() {
     }, [])
 
     return (
+        <>
+        <WhenDialog />
         <Toaster
             position="bottom-center"
             containerClassName="toaster"
@@ -75,5 +78,6 @@ export function ClientSetup() {
                 style: { background: 'rgb(var(--ink))', color: 'rgb(var(--sheet))', borderRadius: 8, padding: '10px 14px', maxWidth: 'min(92vw, 30rem)', fontSize: 15 },
             }}
         />
+        </>
     )
 }

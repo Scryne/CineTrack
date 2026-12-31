@@ -1,4 +1,5 @@
 import type { WatchedEpisode, WatchedItem } from './db'
+import { isKnownDate } from './dates'
 import { genreName } from './genres'
 
 export const DEFAULT_EPISODE_MINUTES = 45
@@ -58,16 +59,20 @@ export function computeStats(
     }
 }
 
-/** Yalnız verilen yılın kayıtları (yerel saatle). */
+/** Yalnız verilen yılın kayıtları (yerel saatle). Tarihi bilinmeyen hiçbir yıla yazılmaz. */
 export function inYear(watched: WatchedItem[], episodes: WatchedEpisode[], year: number) {
-    const of = (iso: string) => new Date(iso).getFullYear() === year
+    const of = (iso: string) => isKnownDate(iso) && new Date(iso).getFullYear() === year
     return { watched: watched.filter((w) => of(w.watchedAt)), episodes: episodes.filter((e) => of(e.watchedAt)) }
 }
 
 /** On iki ayın her birinde izlenen film + bölüm sayısı. */
 export function monthlyCounts(watched: WatchedItem[], episodes: WatchedEpisode[]): number[] {
     const months = new Array<number>(12).fill(0)
-    for (const w of watched) if (w.type === 'film') months[new Date(w.watchedAt).getMonth()]++
-    for (const e of episodes) months[new Date(e.watchedAt).getMonth()]++
+    for (const w of watched) if (w.type === 'film' && isKnownDate(w.watchedAt)) months[new Date(w.watchedAt).getMonth()]++
+    for (const e of episodes) if (isKnownDate(e.watchedAt)) months[new Date(e.watchedAt).getMonth()]++
     return months
 }
+
+/** Tarihi bilinmediği için yıla ve aylara yazılmayan film + bölüm sayısı. */
+export const undatedCount = (watched: WatchedItem[], episodes: WatchedEpisode[]) =>
+    watched.filter((w) => w.type === 'film' && !isKnownDate(w.watchedAt)).length + episodes.filter((e) => !isKnownDate(e.watchedAt)).length

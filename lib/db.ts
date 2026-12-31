@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
 import type { User } from '@supabase/supabase-js'
+import { UNKNOWN_DATE } from '@/lib/dates'
 import { imagePath } from '@/lib/images'
 
 // ============ AUTH HELPER ============
@@ -211,7 +212,7 @@ export async function getWatched(): Promise<WatchedItem[]> {
         type: d.type as any,
         title: d.title,
         posterPath: imagePath(d.poster_path),
-        watchedAt: d.watched_at ? String(d.watched_at) : new Date().toISOString(),
+        watchedAt: d.watched_at ? String(d.watched_at) : UNKNOWN_DATE,
     }));
 }
 
@@ -402,7 +403,7 @@ async function fetchEpisodes(seriesId?: string): Promise<WatchedEpisode[]> {
                 seriesId: d.series_id,
                 seasonNumber: d.season_number,
                 episodeNumber: d.episode_number,
-                watchedAt: d.watched_at ? String(d.watched_at) : new Date(0).toISOString(),
+                watchedAt: d.watched_at ? String(d.watched_at) : UNKNOWN_DATE,
             })
         }
         if ((data ?? []).length < PAGE_SIZE) return rows

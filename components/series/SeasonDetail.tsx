@@ -47,7 +47,7 @@ export function SeasonDetail({ id, number }: { id: string; number: number }) {
         return run(String(e.id), async () => {
             if (seen.has(e.episode_number)) return void (await unmarkEpisodes(id, ref, lib, `${label} işareti kalktı`))
             const finished = await markEpisodes(series, ref, lib, `${label} izlendi`)
-            if (finished || (left.length === 1 && left[0].episodeNumber === e.episode_number)) void celebrate()
+            if (finished || (finished !== null && left.length === 1 && left[0].episodeNumber === e.episode_number)) void celebrate()
         })
     }
 
@@ -63,7 +63,7 @@ export function SeasonDetail({ id, number }: { id: string; number: number }) {
                     <p className="mt-2 tabular-nums text-ink-soft">
                         {[`${season.episodes.length} bölüm`, yearOf(season.air_date), watched > 0 && `${watched} izlendi`].filter(Boolean).join(' · ')}
                     </p>
-                    <SeasonStrip season={{ total: season.episodes.length, aired: Math.max(aired.length, watched), watched }} className="mt-3 max-w-xl" />
+                    <SeasonStrip season={{ total: season.episodes.length, aired: Math.max(aired.length, watched), watched, marks: season.episodes.map((e) => (seen.has(e.episode_number) ? 'seen' : hasAired(e.air_date) ? 'open' : 'unaired')) }} className="mt-3 max-w-xl" />
                     <div className="mt-5 flex flex-wrap gap-2">
                         <Button
                             variant="primary"
@@ -71,8 +71,8 @@ export function SeasonDetail({ id, number }: { id: string; number: number }) {
                             busy={busy === 'all'}
                             disabled={!lib || busy !== null || left.length === 0}
                             onClick={() => lib && run('all', async () => {
-                                await markEpisodes(series, aired, lib, `${season.name}: ${left.length} bölüm izlendi`)
-                                void celebrate()
+                                const finished = await markEpisodes(series, aired, lib, `${season.name}: ${left.length} bölüm izlendi`)
+                                if (finished !== null) void celebrate()
                             })}
                         >
                             {left.length === 0 && aired.length > 0 ? 'Yayınlananların hepsi izlendi' : 'Sezonu tamamla'}
