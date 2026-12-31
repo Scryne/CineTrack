@@ -6,6 +6,10 @@ import { describeAuthError } from '@/lib/errors'
 import { getTrendingMovies } from '@/lib/tmdb'
 import { useAsync } from '@/hooks/useAsync'
 import { Logo } from '@/components/layout/Logo'
+import { Building } from '@/components/city/Building'
+import { Sky } from '@/components/city/Sky'
+import { useStarterCity } from '@/hooks/useStarterCity'
+import { nextWindow, planBuilding } from '@/lib/city'
 import { Poster } from '@/components/media/Poster'
 import { Button } from '@/components/ui/Button'
 
@@ -17,6 +21,7 @@ export default function AuthPage() {
     const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
     const [busy, setBusy] = useState<'form' | 'reset' | 'google' | null>(null)
     const { data: films } = useAsync('giris-afis', getTrendingMovies)
+    const city = useStarterCity(true)
     const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value })
 
     const run = async (kind: NonNullable<typeof busy>, action: () => Promise<{ error: unknown }>, done: () => void) => {
@@ -59,11 +64,11 @@ export default function AuthPage() {
         run('google', () => createClient().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } }), () => {})
 
     return (
-        <div className="grid min-h-dvh lg:grid-cols-2">
+        <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
             <div className="flex items-center justify-center px-4 py-12">
                 <div className="w-full max-w-sm">
-                    <p className="condensed flex items-center gap-2 text-xl font-bold"><Logo /> CineTrack</p>
-                    <h1 className="display mt-8">{mode === 'login' ? 'Arşivine dön.' : 'Arşivini aç.'}</h1>
+                    <p className="flex items-center gap-2 text-xl font-bold"><Logo /> CineTrack</p>
+                    <h1 className="display mt-8">{mode === 'login' ? 'Şehrine dön.' : 'Şehrini kur.'}</h1>
                     <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
                         {mode === 'register' && (
                             <label className="block"><span className="mb-1.5 block font-semibold">Ad</span><input className="field" value={form.username} onChange={set('username')} autoComplete="nickname" maxLength={40} required /></label>
@@ -82,8 +87,18 @@ export default function AuthPage() {
                     </div>
                 </div>
             </div>
-            <div aria-hidden className="hidden items-center bg-sheet p-12 lg:flex">
-                <div className="grid w-full grid-cols-4 gap-4">{films?.slice(0, 12).map((f) => <Poster key={f.id} path={f.poster_path} title={f.title} sizes="150px" />)}</div>
+            <div aria-hidden className="giris-sahne">
+                <Sky />
+                <div className="mx-auto grid w-full max-w-2xl grid-cols-6 gap-3 p-10">{films?.slice(0, 12).map((f) => <Poster key={f.id} path={f.poster_path} title={f.title} sizes="110px" />)}</div>
+                <div className="sokak mt-auto">
+                    <ul>
+                        {city.map((s) => {
+                            const plan = planBuilding(s.id, s.progress.seasons, 260)
+                            const next = nextWindow(s.progress)
+                            return <li key={s.id} className="shrink-0 pb-[4.25rem]"><Building id={s.id} plan={plan} next={next && plan.at(next.season, next.index)} /></li>
+                        })}
+                    </ul>
+                </div>
             </div>
         </div>
     )

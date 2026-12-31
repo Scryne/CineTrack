@@ -72,7 +72,7 @@ export function Organize({ item }: { item: MediaRef }) {
                         <ul className="mt-2 flex flex-wrap gap-2">
                             {tags.map((t) => (
                                 <li key={t}>
-                                    <button type="button" disabled={busy} onClick={() => run(() => setTag(item, t, false))} aria-label={`${t} etiketini kaldır`} className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-well px-3 text-sm font-medium hover:bg-line">
+                                    <button type="button" disabled={busy} onClick={() => run(() => setTag(item, t, false))} aria-label={`${t} etiketini kaldır`} className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-well px-3 text-sm font-medium hover:bg-line">
                                         {t} <X size={14} aria-hidden />
                                     </button>
                                 </li>

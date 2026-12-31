@@ -48,7 +48,7 @@ export default function HistoryPage() {
                         groups[g].length ? (
                             <section key={g} aria-label={g}>
                                 <h2 className="mb-3 text-title">{g}</h2>
-                                <ul className="border-b border-line">
+                                <ul className="divide-y divide-line rounded-panel bg-sheet px-4 shadow-print sm:px-5">
                                     {groups[g].map((p) => <HistoryRow key={mediaKey(p.type, p.tmdbId)} item={p} lib={lib} dated={g === 'Daha önce' || g === 'Bu hafta'} />)}
                                 </ul>
                             </section>
@@ -83,14 +83,14 @@ function HistoryRow({ item: p, lib, dated }: { item: WatchProgress; lib: Library
         ? lib.watchedAt.has(mediaKey('film', p.tmdbId))
         : lib.episodesBySeries.get(p.tmdbId)?.some((e) => e.seasonNumber === p.season && e.episodeNumber === p.episode)
     return (
-        <li className="flex items-center gap-4 border-t border-line py-3">
+        <li className="flex items-center gap-4 py-3.5">
             <Link href={`/${p.type}/${p.tmdbId}`} aria-label={p.title} className="relative w-14 shrink-0">
                 <Poster path={p.posterPath} title={p.title} sizes="56px" />
                 {seen && <WatchedMark className="absolute -bottom-1.5 -right-1.5 size-6" />}
             </Link>
             <div className="min-w-0 flex-1">
                 <h3 className="line-clamp-1"><Link href={`/${p.type}/${p.tmdbId}`} className="hover:underline hover:underline-offset-4">{p.title}</Link></h3>
-                <p className="line-clamp-1 text-[0.9375rem] text-ink-soft">{film ? 'Film' : `S${p.season} B${p.episode}${p.episodeTitle ? ` ${p.episodeTitle}` : ''}`}</p>
+                <p className="line-clamp-1 text-[0.9375rem] text-ink-soft">{film ? 'Film' : `${p.season}. sezon ${p.episode}. bölüm${p.episodeTitle ? ` ${p.episodeTitle}` : ''}`}</p>
                 <p className="edge mt-0.5">{[dated ? formatDate(p.updatedAt) : TIME.format(at), spent && `${spent} açık kaldı`].filter(Boolean).join(' · ')}</p>
             </div>
             <ButtonLink size="sm" icon={Play} href={play} aria-label={`${p.title}: ${seen ? 'yeniden aç' : 'devam et'}`}>

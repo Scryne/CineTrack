@@ -9,7 +9,7 @@ import { getCinemaPersonality } from '@/lib/cinema-personality'
 import { isLocalMode } from '@/lib/dataMode'
 import { mediaHref } from '@/lib/cards'
 import { mediaKey, type Library } from '@/lib/library'
-import { computeStats, type WatchStats } from '@/lib/stats'
+import { computeStats, inYear, monthlyCounts, type WatchStats } from '@/lib/stats'
 import { createClient } from '@/lib/supabase'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -23,6 +23,11 @@ import { InstallButton } from '@/components/profil/InstallButton'
 import { LocalData } from '@/components/profil/LocalData'
 import { ShareCard } from '@/components/profil/ShareCard'
 import { YearReview } from '@/components/profil/YearReview'
+import { MONTHS, YearStreet } from '@/components/profil/YearStreet'
+import { Horizon } from '@/components/city/Horizon'
+import { planBuilding } from '@/lib/city'
+import { CARD_BUILDING } from '@/lib/shareCard'
+import { useTracked, type TrackedSeries } from '@/hooks/useTracked'
 import { ReminderSettings } from '@/components/takvim/ReminderSettings'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -53,6 +58,8 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
     const average = lib.ratings.length ? lib.ratings.reduce((s, r) => s + r.rating, 0) / lib.ratings.length : null
     const personality = getCinemaPersonality({ ...stats, averageRating: average, topGenre: stats.genres[0]?.name ?? null })
     const hours = Math.round(stats.minutes / 60)
+    const { series } = useTracked(lib)
+    const city = useMemo(() => cityOf(series), [series])
     const nothing = lib.watched.length === 0 && lib.episodes.length === 0
     const card = useMemo(
         () => ({
@@ -66,17 +73,20 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
             ],
             footer: stats.genres.slice(0, 3).map((g) => g.name).join(', ') || 'Film ve dizi arşivim',
             posters: lib.watched.flatMap((w) => w.posterPath ?? []).slice(0, 4),
+            city,
+            films: stats.films,
         }),
-        [name, personality.label, stats, hours, average, lib.watched]
+        [city, name, personality.label, stats, hours, average, lib.watched]
     )
 
     return (
         <div className="page">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-5 pb-8 pt-8 sm:pt-10">
-                <span className="flex size-20 shrink-0 items-center justify-center rounded-panel bg-ink text-sheet"><Avatar size={36} aria-label={avatarOf(avatar).label} /></span>
+            <Horizon>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
+                <span className="flex size-20 shrink-0 items-center justify-center rounded-panel bg-sheet text-ink shadow-window max-sm:size-16"><Avatar size={36} aria-label={avatarOf(avatar).label} /></span>
                 <div className="min-w-0 flex-1">
                     <h1 className="display truncate">{name || 'İsimsiz izleyici'}</h1>
-                    <p className="mt-1 text-ink-soft"><span className="font-semibold text-ink">{personality.label}.</span> {personality.description}</p>
+                    <p className="mt-1"><span className="font-bold">{personality.label}.</span> {personality.description}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <Button icon={Pencil} onClick={() => setOpen('edit')}>Düzenle</Button>
@@ -84,14 +94,16 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
                     <Button icon={CalendarRange} disabled={nothing || loading} onClick={() => setOpen('year')}>Yıl özeti</Button>
                     <InstallButton />
                 </div>
-                {nothing && <p className="w-full text-sm text-ink-mute">Paylaşım kartı ve yıl özeti, ilk filmini ya da bölümünü işaretleyince açılır.</p>}
+                {nothing && <p className="w-full text-sm">Paylaşım kartı ve yıl özeti, ilk filmini ya da bölümünü işaretleyince açılır.</p>}
             </div>
+            </Horizon>
             <CorruptNotice className="mb-8" />
             <div className="flex flex-col gap-14">
                 <Numbers stats={stats} hours={hours} average={average} ratings={lib.ratings.length} loading={loading} />
-                <div className="grid gap-x-14 gap-y-14 lg:grid-cols-2">
+                <ThisYear lib={lib} />
+                <div className="grid gap-6 lg:grid-cols-2">
                     <Genres stats={stats} />
-                    <section aria-labelledby="hatirlatici">
+                    <section aria-labelledby="hatirlatici" className="rounded-panel bg-sheet p-5 shadow-print sm:p-6">
                         <h2 id="hatirlatici" className="mb-4 text-title">Hatırlatıcı</h2>
                         <ReminderSettings />
                     </section>
@@ -112,8 +124,31 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
             </div>
             {open === 'edit' && <EditProfile name={name} avatar={avatar} onClose={() => setOpen(null)} onSaved={setLocal} />}
             {open === 'share' && <ShareCard title="Paylaşım kartı" fileName="cinetrack-kart.png" data={card} onClose={() => setOpen(null)} />}
-            {open === 'year' && <YearReview lib={lib} info={info} name={name} onClose={() => setOpen(null)} />}
+            {open === 'year' && <YearReview city={city} lib={lib} info={info} name={name} onClose={() => setOpen(null)} />}
         </div>
+    )
+}
+
+/** En çok bölümü izlenen diziler önde: kartın sokağı onlardan kurulur. */
+const cityOf = (series: TrackedSeries[]) =>
+    [...series]
+        .filter((s) => s.progress.watched > 0)
+        .sort((a, b) => b.progress.watched - a.progress.watched)
+        .map((s) => planBuilding(s.id, s.progress.seasons, CARD_BUILDING))
+
+function ThisYear({ lib }: { lib: Library }) {
+    const now = new Date()
+    const y = inYear(lib.watched, lib.episodes, now.getFullYear())
+    const months = monthlyCounts(y.watched, y.episodes)
+    const total = months.reduce((a, b) => a + b, 0)
+    if (!total) return null
+    const best = months.indexOf(Math.max(...months))
+    return (
+        <section aria-labelledby="bu-yil">
+            <h2 id="bu-yil" className="text-title">{now.getFullYear()}, ay ay</h2>
+            <p className="mt-1 text-ink-soft">En yoğun ayın {MONTHS[best]}: {n(months[best])} film ve bölüm.</p>
+            <YearStreet months={months} best={best} current={now.getMonth()} className="mt-5" />
+        </section>
     )
 }
 
@@ -125,11 +160,11 @@ function Numbers({ stats, hours, average, ratings, loading }: { stats: WatchStat
         [average ? formatScore(average) : '–', 'puan ortalaması', ratings ? `${n(ratings)} puan` : 'henüz puan yok'],
     ]
     return (
-        <dl className="grid grid-cols-2 border-y border-line sm:grid-cols-4">
-            {rows.map(([value, label, note], i) => (
-                <div key={label} className={cn('flex flex-col py-5 pr-3', i % 2 === 1 && 'border-l border-line pl-5', i === 2 && 'sm:border-l sm:pl-5', i > 1 && 'max-sm:border-t max-sm:border-line')}>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4">
+            {rows.map(([value, label, note]) => (
+                <div key={label} className="flex flex-col">
                     <dt className="order-2 mt-1 text-ink-soft">{label}</dt>
-                    <dd className="condensed order-1 text-4xl font-bold tabular-nums tracking-tight sm:text-5xl">{value}</dd>
+                    <dd className="order-1 text-4xl font-semibold tabular-nums sm:text-6xl">{value}</dd>
                     <dd className="edge order-3 min-h-[1.35em]">{note}</dd>
                 </div>
             ))}
@@ -141,14 +176,14 @@ function Genres({ stats }: { stats: WatchStats }) {
     const top = stats.genres.slice(0, 6)
     const max = top[0]?.count ?? 1
     return (
-        <section aria-labelledby="turler">
+        <section aria-labelledby="turler" className="rounded-panel bg-sheet p-5 shadow-print sm:p-6">
             <h2 id="turler" className="text-title">En çok izlediğin türler</h2>
             {top.length ? (
                 <ol className="mt-4 flex flex-col gap-3">
-                    {top.map((g, i) => (
+                    {top.map((g) => (
                         <li key={g.name} className="grid grid-cols-[8.5rem_minmax(0,1fr)_2rem] items-center gap-3">
                             <span className="truncate font-medium">{g.name}</span>
-                            <span aria-hidden className="h-3 rounded-[2px] bg-well"><span className={cn('block h-full rounded-[2px]', i === 0 ? 'bg-ink' : 'bg-ink-mute/60')} style={{ width: `${(g.count / max) * 100}%` }} /></span>
+                            <span aria-hidden className="tur-cubuk"><span style={{ width: `${(g.count / max) * 100}%` }} /></span>
                             <span className="text-right font-semibold tabular-nums">{g.count}</span>
                         </li>
                     ))}

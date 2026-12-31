@@ -13,15 +13,17 @@ import { useLibrary } from '@/hooks/useLibrary'
 import { useReleases, useTracked, type TrackedSeries } from '@/hooks/useTracked'
 import { CorruptNotice } from '@/components/profil/CorruptNotice'
 import { GenreExplorer } from '@/components/home/GenreExplorer'
+import { CityScene } from '@/components/home/CityScene'
 import { TimeStrip } from '@/components/home/TimeStrip'
-import { ResumeFilm, UpNextItem } from '@/components/home/UpNext'
+import { ResumeFilm } from '@/components/home/UpNext'
 import { WeeklyFive } from '@/components/home/WeeklyFive'
 import { PosterCard, toCard, type CardItem } from '@/components/media/PosterCard'
 import { ButtonLink } from '@/components/ui/Button'
 import { ErrorState, PartialNotice, PosterSkeletons } from '@/components/ui/Feedback'
+import { Highlight } from '@/components/ui/PageHead'
 import { Row, RowItem } from '@/components/ui/Row'
+import { useStarterCity } from '@/hooks/useStarterCity'
 
-const MAX_NEXT = 6
 const noop = () => () => {}
 
 /** Sayfanın başlığı: arşivin şu anki halini bir cümleyle söyler. */
@@ -51,67 +53,80 @@ export default function TodayPage() {
         return releasesBetween(releases, today, addDays(startOfWeek(today), 6))
     }, [releases])
 
+    const starter = useStarterCity(lib?.isEmpty ?? false)
+    const { street, far } = useMemo(() => {
+        const on = new Set(next.map((s) => s.id))
+        const others = tracked.series.filter((s) => !on.has(s.id))
+        // İzlenmekte olan dizi yoksa sokakta bekleyen ve bitenler durur.
+        return next.length ? { street: next, far: others } : { street: others, far: [] }
+    }, [next, tracked.series])
+    const filmsSeen = lib?.watched.filter((w) => w.type === 'film').length ?? 0
+    const seen = lib?.episodes.length ?? 0
+
     const ready = lib && !tracked.loading && !releasesLoading
     const empty = lib?.isEmpty ?? false
 
     return (
         <>
-            <div className="page pb-6 pt-8 sm:pt-10">
-                <p className="edge min-h-[1.35em]">{mounted && formatFull(new Date())}</p>
-                <h1 className="display mt-1 min-h-[2.16em] max-w-3xl sm:min-h-[1.08em]">
-                    {libError ? 'Arşivin açılamadı.' : empty ? 'Arşivin boş. İlk filmini işaretleyerek başla.' : ready ? headline(next.length, upcoming, tracked.series.length > 0) : <span className="skeleton block h-[1em] w-4/5" />}
+            <CityScene
+                lib={lib}
+                street={empty ? starter : street}
+                far={empty ? [] : far}
+                loading={!libError && (tracked.loading || (empty && starter.length === 0))}
+                label={empty ? 'Bu haftanın dizileri' : next.length ? 'İzlemekte olduğun diziler' : 'Dizilerin'}
+            >
+                <p className="min-h-[1.5em] font-semibold">{mounted && formatFull(new Date())}</p>
+                <h1 className="display mt-1 max-w-2xl">
+                    {libError ? 'Arşivin açılamadı.' : empty ? 'Şehrin seni bekliyor. İlk bölümünü işaretle.' : ready ? <Highlight>{headline(next.length, upcoming, tracked.series.length > 0)}</Highlight> : <span className="skeleton block h-[2.1em] w-4/5" />}
                 </h1>
+                <p className="mt-3 max-w-xl max-lg:text-[0.9375rem]">
+                    Her bina bir dizi, her kat bir sezon, her pencere bir bölüm.
+                    {empty && <span className="max-sm:hidden"> Filmler gökyüzünde birikir.</span>}
+                </p>
                 {empty && (
-                    <div className="mt-4 max-w-2xl">
-                        <p className="text-ink-soft">
-                            Afişin altındaki tik “izledim”, yer imi “izleyeceğim” demek. Dizilerde sıradaki bölümü ve yeni bölümlerin tarihini
-                            burada görürsün.{isLocalMode && ' Kayıtların yalnız bu tarayıcıda durur.'}
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            <ButtonLink variant="primary" icon={Compass} href="/kesif">Keşfet</ButtonLink>
-                            {isLocalMode ? <ButtonLink href="/profil#veri">Yedekten geri yükle</ButtonLink> : <ButtonLink href="/auth">Giriş yap</ButtonLink>}
-                        </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        <ButtonLink variant="primary" icon={Compass} href="/kesif">Film ve dizi bul</ButtonLink>
+                        {isLocalMode ? <ButtonLink href="/profil#veri">Yedekten geri yükle</ButtonLink> : <ButtonLink href="/auth">Giriş yap</ButtonLink>}
+                        {isLocalMode && <p className="w-full text-sm max-sm:hidden">Kayıtların yalnız bu tarayıcıda durur, hesap gerekmez.</p>}
                     </div>
                 )}
+                {!empty && lib && (
+                    <dl className="sayilar">
+                        <div><dd>{seen.toLocaleString('tr-TR')}</dd><dt>bölüm izledin</dt></div>
+                        <div><dd>{filmsSeen.toLocaleString('tr-TR')}</dd><dt>film, gökte</dt></div>
+                        {far.length > 0 && <div><dd>{far.length.toLocaleString('tr-TR')}</dd><dt>dizi daha, ufukta</dt></div>}
+                    </dl>
+                )}
                 {libError ? (
-                    <p role="alert" className="mt-3 max-w-prose text-warn">
+                    <p role="alert" className="mt-3 max-w-prose rounded-control bg-sheet p-4 text-warn">
                         Tarayıcı deposu okunamıyor. Gizli penceredeysen normal pencerede aç; değilse tarayıcının site verisi iznini denetle.
                     </p>
                 ) : null}
                 <CorruptNotice className="mt-5" />
-            </div>
+            </CityScene>
 
-            {lib && !empty && (tracked.loading ? <div className="skeleton h-[13.5rem] rounded-none" /> : <TimeStrip lib={lib} series={tracked.series} releases={releases} loading={releasesLoading} />)}
-
-            <div className="page mt-10 flex flex-col gap-14 sm:gap-16">
+            <div className="page mt-8 flex flex-col gap-14 sm:mt-10 sm:gap-16">
                 {lib && !empty && (
-                    <section aria-label="Sırada">
-                        <div className="mb-4 flex items-end justify-between gap-4">
-                            <h2 className="text-title">Sırada</h2>
-                            <ButtonLink size="sm" variant="quiet" className="-mb-2" href="/dizilerim">Dizilerim</ButtonLink>
-                        </div>
+                    <section aria-label="Sokağın durumu" className="-mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                        <p className="text-ink-soft">
+                            {next.length
+                                ? 'Bir binaya dokun, sıradaki bölümünü işaretle.'
+                                : 'Bir dizinin bölümünü işaretlediğinde sıradaki bölümü burada bekler.'}
+                        </p>
+                        <ButtonLink href="/dizilerim">Bütün dizilerim</ButtonLink>
                         {(tracked.failed > 0 || releasesFailed > 0) && (
                             <PartialNotice onRetry={tracked.reload}>Bazı yapımların bilgisi gelmedi; burada eksik olabilir.</PartialNotice>
                         )}
-                        {tracked.error ? (
-                            <ErrorState error={tracked.error} onRetry={tracked.reload} />
-                        ) : tracked.loading ? (
-                            <div className="grid gap-x-10 lg:grid-cols-2">
-                                {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton mb-4 h-32" />)}
-                            </div>
-                        ) : next.length + films.length > 0 ? (
-                            <ul className="grid grid-cols-1 gap-x-10 border-b border-line lg:grid-cols-2">
-                                {next.slice(0, MAX_NEXT).map((s) => <UpNextItem key={s.id} item={s} lib={lib} />)}
-                                {films.map((f) => <ResumeFilm key={f.tmdbId} item={f} />)}
-                            </ul>
-                        ) : (
-                            <p className="max-w-prose text-ink-soft">
-                                Bir dizinin bölümünü işaretlediğinde sıradaki bölüm burada bekler. Başlamadıkların{' '}
-                                <a href="/dizilerim" className="font-semibold text-ink underline underline-offset-4">Dizilerim</a> sayfasında.
-                            </p>
-                        )}
+                        {tracked.error ? <ErrorState error={tracked.error} onRetry={tracked.reload} className="w-full" /> : null}
                     </section>
                 )}
+                {films.length > 0 && (
+                    <section aria-label="Yarım kalan filmler">
+                        <h2 className="mb-4 text-title">Yarım kalan filmler</h2>
+                        <ul className="grid gap-4 lg:grid-cols-2">{films.map((f) => <ResumeFilm key={f.tmdbId} item={f} />)}</ul>
+                    </section>
+                )}
+                {lib && !empty && (tracked.loading ? <div className="skeleton h-52 rounded-panel" /> : <TimeStrip lib={lib} series={tracked.series} releases={releases} loading={releasesLoading} />)}
                 <Discovery lib={lib} />
             </div>
         </>

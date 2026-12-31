@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo } from 'next/font/google'
+import { Urbanist } from 'next/font/google'
+import './tema.css'
 import './globals.css'
+import './city.css'
 import { AuthGuard } from '@/components/layout/AuthGuard'
 import { ClientSetup } from '@/components/layout/ClientSetup'
 import { Shell } from '@/components/layout/Shell'
+import { CityDefs } from '@/components/city/Building'
 import { THEME_SCRIPT } from '@/components/layout/theme'
 
-// Yazı tipi derlemede indirilip uygulamayla sunulur. Genişlik ekseni başlıkları daraltmak için.
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
+// Yazı tipi derlemede indirilip uygulamayla sunulur.
+const urbanist = Urbanist({ subsets: ['latin', 'latin-ext'], variable: '--font-urbanist', display: 'swap' })
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (host ? `https://${host}` : 'http://localhost:3000')
@@ -31,18 +34,19 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     viewportFit: 'cover',
     themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#E9ECED' },
-        { media: '(prefers-color-scheme: dark)', color: '#0F1214' },
+        { media: '(prefers-color-scheme: light)', color: '#6FC0EC' },
+        { media: '(prefers-color-scheme: dark)', color: '#0E1440' },
     ],
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html lang="tr" className={archivo.variable} suppressHydrationWarning>
+        <html lang="tr" className={urbanist.variable} suppressHydrationWarning>
             <head>
                 <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
             </head>
             <body>
+                <CityDefs />
                 <AuthGuard>
                     <Shell>{children}</Shell>
                 </AuthGuard>

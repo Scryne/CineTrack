@@ -12,27 +12,46 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Row, RowItem } from '@/components/ui/Row'
 import { describeError } from '@/lib/errors'
 import { TmdbError } from '@/lib/tmdb'
+import { cn } from '@/lib/utils'
 import { formatScore } from './Marks'
+import { Sky } from '@/components/city/Sky'
 import { Poster, Still } from './Poster'
 
 export const MetaLine = ({ parts }: { parts: (string | null | undefined | false)[] }) => (
-    <p className="mt-3 text-ink-soft tabular-nums">{parts.filter(Boolean).join(' · ')}</p>
+    <p className="mt-3 tabular-nums">{parts.filter(Boolean).join(' · ')}</p>
 )
 
 /** Yapım künyesinin başı: büyük baskı ve yanında bilgiler. */
 export function DetailHead({ item, original, tagline, children }: { item: MediaRef; original?: string; tagline?: string | null; children: ReactNode }) {
     return (
-        <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-rows-[auto_1fr] sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-x-12">
-            <Poster path={item.posterPath} title={item.title} sizes="(min-width: 1024px) 304px, (min-width: 640px) 208px, 120px" priority className="self-start sm:row-span-2" />
-            <div className="min-w-0 self-end sm:self-start">
-                <h1 className="display [overflow-wrap:anywhere]">{item.title}</h1>
-                {original && original !== item.title && <p className="mt-1.5 text-ink-mute">{original}</p>}
-                {tagline && <p className="mt-2 hidden max-w-prose text-lg text-ink-soft sm:block">{tagline}</p>}
+        <div className="kunye">
+            <Sky />
+            <div className="page">
+                <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12">
+                    <Poster path={item.posterPath} title={item.title} sizes="(min-width: 1024px) 256px, (min-width: 640px) 208px, 120px" priority className="self-start shadow-window sm:row-span-2" />
+                    <HeadTitle title={item.title} original={original} tagline={tagline} className="self-end sm:self-start" />
+                    <div className="col-span-2 min-w-0 sm:col-span-1 sm:-mt-2">{children}</div>
+                </div>
             </div>
-            <div className="col-span-2 min-w-0 sm:col-span-1 sm:-mt-3">{children}</div>
         </div>
     )
 }
+
+export const HeadTitle = ({ title, original, tagline, className }: { title: string; original?: string; tagline?: string | null; className?: string }) => (
+    <div className={cn('min-w-0', className)}>
+        <h1 className="display [overflow-wrap:anywhere]">{title}</h1>
+        {original && original !== title && <p className="mt-1.5">{original}</p>}
+        {tagline && <p className="mt-2 hidden max-w-prose text-lg sm:block">{tagline}</p>}
+    </div>
+)
+
+/** Künyenin vitrini: başlık ve satırlar. */
+export const FactsCard = ({ rows }: { rows: [string, string | null | undefined][] }) => (
+    <section aria-labelledby="kunye" className="vitrin">
+        <h2 id="kunye" className="mb-1 text-title">Künye</h2>
+        <Facts rows={rows} />
+    </section>
+)
 
 /** Dış puanlar. OMDB gelmezse yalnız TMDB görünür; boş kutu ya da hata yok. */
 export function Scores({ average, votes, imdbId }: { average: number; votes: number; imdbId?: string | null }) {
@@ -44,13 +63,13 @@ export function Scores({ average, votes, imdbId }: { average: number; votes: num
         { name: 'Rotten Tomatoes', value: known(data?.rottenTomatoes)?.replace(/^(\d+)%$/, '%$1') },
         { name: 'Metacritic', value: known(data?.metacritic) },
     ].filter((r) => r.value)
-    if (!rows.length) return <p className="mt-4 text-sm text-ink-mute">Henüz puan verilmemiş.</p>
+    if (!rows.length) return <p className="mt-4 text-sm">Henüz puan verilmemiş.</p>
     return (
         <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
             {rows.map((r) => (
                 <div key={r.name} className="flex items-baseline gap-1.5">
-                    <dd className="condensed order-first text-2xl font-bold tabular-nums tracking-tight">{r.value}</dd>
-                    <dt className="text-sm text-ink-mute">{r.name}</dt>
+                    <dd className="order-first text-2xl font-bold tabular-nums tracking-tight">{r.value}</dd>
+                    <dt className="text-sm">{r.name}</dt>
                 </div>
             ))}
         </dl>
@@ -59,7 +78,7 @@ export function Scores({ average, votes, imdbId }: { average: number; votes: num
 
 export function Facts({ rows }: { rows: [string, string | null | undefined][] }) {
     return (
-        <dl className="divide-y divide-line border-y border-line">
+        <dl className="divide-y divide-line">
             {rows.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 py-2.5">
                     <dt className="text-ink-mute">{k}</dt>
@@ -79,13 +98,13 @@ export function Providers({ id, type }: { id: string; type: MediaType }) {
     ]
     const any = groups.some(([, g]) => g?.length)
     return (
-        <section aria-labelledby="nerede">
+        <section aria-labelledby="nerede" className="vitrin">
             <h2 id="nerede" className="text-title">Türkiye’de nerede</h2>
             {loading ? (
                 <div className="skeleton mt-3 h-12 w-56" />
             ) : error ? (
                 <p className="mt-2 text-sm text-warn">
-                    Platform bilgisi gelmedi. <button type="button" onClick={reload} className="min-h-10 font-semibold underline underline-offset-4">Yeniden dene</button>
+                    Platform bilgisi gelmedi. <button type="button" onClick={reload} className="min-h-11 font-semibold underline underline-offset-4">Yeniden dene</button>
                 </p>
             ) : !any ? (
                 <p className="mt-2 text-ink-soft">Türkiye’de yayınlayan bir platform kayıtlı değil.</p>
@@ -107,7 +126,7 @@ export function Providers({ id, type }: { id: string; type: MediaType }) {
                         ) : null
                     )}
                     {data?.link && (
-                        <a href={data.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+                        <a href={data.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
                             Bütün seçenekler (JustWatch) <ExternalLink size={14} aria-hidden />
                             <span className="sr-only">yeni sekmede açılır</span>
                         </a>
@@ -125,7 +144,7 @@ export function Cast({ cast }: { cast?: TMDBCastMember[] }) {
             {cast.slice(0, 20).map((a) => (
                 <RowItem key={`${a.id}${a.order}`} className="w-28 sm:w-32">
                     <Link href={`/oyuncu/${a.id}`} className="group block rounded-frame">
-                        <Poster path={a.profile_path} title={a.name} sizes="130px" className="transition-transform duration-200 ease-out group-hover:-translate-y-1" />
+                        <Poster path={a.profile_path} title={a.name} sizes="130px" className="kemer transition-transform duration-200 ease-out group-hover:-translate-y-1" />
                         <span className="mt-2 line-clamp-2 block text-[0.9375rem] font-semibold leading-snug">{a.name}</span>
                         <span className="mt-0.5 line-clamp-2 block text-sm text-ink-mute">{a.character}</span>
                     </Link>
@@ -145,7 +164,7 @@ export function Trailer({ video, image, title }: { video?: TMDBVideo; image: str
     const [playing, setPlaying] = useState(false)
     if (!video) return null
     return (
-        <section aria-labelledby="fragman">
+        <section aria-labelledby="fragman" className="vitrin vitrin-genis">
             <h2 id="fragman" className="mb-4 text-title">Fragman</h2>
             {playing ? (
                 <iframe

@@ -19,7 +19,7 @@ export function Poster({ path, title, sizes = '160px', priority = false, classNa
             {src && failed !== src ? (
                 <Image src={src} alt="" fill sizes={sizes} preload={priority} onError={() => setFailed(src)} className="object-cover" />
             ) : (
-                <span aria-hidden className="condensed absolute inset-0 flex items-end p-2 text-sm font-semibold leading-tight text-ink-soft [overflow-wrap:anywhere]">
+                <span aria-hidden className="absolute inset-0 flex items-end p-2 text-sm font-semibold leading-tight text-ink-soft [overflow-wrap:anywhere]">
                     {title}
                 </span>
             )}
@@ -42,7 +42,7 @@ export function Still({ path, title, sizes = '320px', priority = false, classNam
             {src && failed !== src ? (
                 <Image src={src} alt="" fill sizes={sizes} preload={priority} onError={() => setFailed(src)} className="object-cover" />
             ) : (
-                <span aria-hidden className="condensed absolute inset-0 flex items-end p-3 text-sm font-semibold text-ink-mute">
+                <span aria-hidden className="absolute inset-0 flex items-end p-3 text-sm font-semibold text-ink-mute">
                     {title}
                 </span>
             )}

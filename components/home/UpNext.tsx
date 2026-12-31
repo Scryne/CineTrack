@@ -1,55 +1,27 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
 import { Check, Play } from 'lucide-react'
-import { markEpisodes } from '@/lib/actions'
 import type { WatchProgress } from '@/lib/db'
 import { formatMinutes } from '@/lib/dates'
 import type { Library } from '@/lib/library'
 import { episodeName } from '@/lib/progress'
-import { findNextEpisode } from '@/lib/nextEpisode'
-import { useAsync } from '@/hooks/useAsync'
+import { useNextEpisode } from '@/hooks/useNextEpisode'
 import type { TrackedSeries } from '@/hooks/useTracked'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Still } from '@/components/media/Poster'
 import { SeasonStrip } from '@/components/series/SeasonStrip'
 
-export const celebrate = async () => {
-    const { default: confetti } = await import('canvas-confetti')
-    void confetti({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors: ['#C42A17', '#14181B', '#F7F8F8'], disableForReducedMotion: true })
-}
-
 /** Sıradaki bölüm: tek dokunuşla işaretlenir, satır bir sonrakine geçer. */
 export function UpNextItem({ item, lib }: { item: TrackedSeries; lib: Library }) {
     const { detail, progress, id } = item
-    const [busy, setBusy] = useState(false)
-    const watched = lib.episodesBySeries.get(id) ?? []
-    const resume = lib.progress.find((p) => p.type === 'dizi' && p.tmdbId === id)
-    const { data, previous, loading, error, reload } = useAsync(
-        `sirada:${id}:${watched.length}:${resume?.season}-${resume?.episode}`,
-        () => findNextEpisode(id, progress, watched, resume)
-    )
-    const episode = data === undefined ? previous : data
+    const { episode, loading, error, reload, busy, mark } = useNextEpisode(item, lib)
     if (!episode && !loading && !error) return null
 
     const season = episode && progress.seasons.find((s) => s.seasonNumber === episode.season_number)
-    const mark = async () => {
-        if (!episode) return
-        setBusy(true)
-        const finished = await markEpisodes(
-            detail,
-            [{ seasonNumber: episode.season_number, episodeNumber: episode.episode_number }],
-            lib,
-            `${detail.name} S${episode.season_number} B${episode.episode_number} izlendi`
-        )
-        setBusy(false)
-        if (finished) void celebrate()
-    }
-
     return (
-        <li className="flex gap-4 border-t border-line py-4" aria-busy={loading || busy}>
+        <li className="flex gap-4 rounded-panel bg-sheet p-3 shadow-print sm:p-4" aria-busy={loading || busy}>
             <Link href={`/dizi/${id}`} className="w-28 shrink-0 self-start sm:w-44" aria-label={detail.name}>
-                <Still path={episode?.still_path ?? detail.backdrop_path} title={detail.name} sizes="180px" className="shadow-print" />
+                <Still path={detail.backdrop_path} title={detail.name} sizes="180px" className="shadow-print" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
                 <h3 className="line-clamp-1 text-lg leading-snug">
@@ -60,14 +32,14 @@ export function UpNextItem({ item, lib }: { item: TrackedSeries; lib: Library })
                 {error ? (
                     <p className="text-sm text-warn">
                         Bölüm bilgisi gelmedi.{' '}
-                        <button type="button" onClick={reload} className="min-h-10 font-semibold underline underline-offset-4">
+                        <button type="button" onClick={reload} className="min-h-11 font-semibold underline underline-offset-4">
                             Yeniden dene
                         </button>
                     </p>
                 ) : episode ? (
                     <p className="line-clamp-2 text-ink-soft">
                         <span className="font-semibold tabular-nums text-ink">
-                            S{episode.season_number} B{episode.episode_number}
+                            {episode.season_number}. sezon {episode.episode_number}. bölüm
                         </span>{' '}
                         {episodeName(episode.name)}
                     </p>
@@ -97,7 +69,7 @@ export function UpNextItem({ item, lib }: { item: TrackedSeries; lib: Library })
 export function ResumeFilm({ item }: { item: WatchProgress }) {
     const spent = formatMinutes((item.timeSpentSeconds ?? 0) / 60)
     return (
-        <li className="flex gap-4 border-t border-line py-4">
+        <li className="flex gap-4 rounded-panel bg-sheet p-3 shadow-print sm:p-4">
             <Link href={`/film/${item.tmdbId}`} className="w-28 shrink-0 self-start sm:w-44" aria-label={item.title}>
                 <Still path={item.backdropPath ?? item.posterPath} title={item.title} sizes="180px" className="shadow-print" />
             </Link>

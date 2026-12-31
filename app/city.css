@@ -1,0 +1,516 @@
+/* Şehrin çizimi. Ölçü ve yol lib/city.ts'ten, renk app/tema.css'teki değişkenlerden gelir. */
+
+/* ---- Bina ---- */
+.mat-0 { --wall: var(--w0) }
+.mat-1 { --wall: var(--w1) }
+.mat-2 { --wall: var(--w2) }
+.mat-3 { --wall: var(--w3) }
+.mat-4 { --wall: var(--w4) }
+.mat-5 { --wall: var(--w5) }
+.mat-6 { --wall: var(--w6) }
+.mat-7 { --wall: var(--w7) }
+.bina {
+  display: block;
+  overflow: visible;
+  --dark-win: color-mix(in oklab, var(--wall), var(--dark-c) var(--dark-p));
+  --side: color-mix(in oklab, var(--wall), var(--shade) var(--side-mix));
+}
+.b-wall { fill: var(--wall) }
+.b-side { fill: var(--side) }
+.b-top { fill: color-mix(in oklab, var(--wall), var(--shade) 16%) }
+.b-base { fill: color-mix(in oklab, var(--wall), var(--shade) var(--base-mix)) }
+.b-gable { fill: color-mix(in oklab, var(--wall), var(--shade) 10%) }
+.b-tile { fill: var(--tile) }
+.b-brick { fill: url(#tugla) }
+.b-light { fill: url(#isik-duvar) }
+.b-parapet, .b-band { fill: var(--band) }
+.b-line { fill: none; stroke: var(--band); stroke-width: 1.4 }
+.b-relief { fill: none; stroke: var(--relief); stroke-width: 1.6 }
+.f-cam .b-relief { stroke-width: 1 }
+.f-balkon .b-relief { stroke-width: 1.3 }
+.b-sill { fill: none; stroke: var(--sill); stroke-width: 1.4 }
+.b-bar { fill: none; stroke: var(--bar); stroke-width: 1.1 }
+.b-door { fill: var(--door) }
+.b-shop { fill: color-mix(in oklab, var(--door), var(--wall) 25%) }
+.b-prop path { stroke: var(--prop); stroke-width: 1.8; fill: none }
+.b-prop .b-solid, .b-prop.b-solid { fill: var(--prop); stroke: none }
+.b-beacon { fill: rgb(var(--next)) }
+.b-green circle { fill: var(--green) }
+.b-green circle:nth-child(even) { fill: color-mix(in oklab, var(--green), white 14%) }
+.b-crane path { stroke: var(--crane); stroke-width: 1.7; fill: none; stroke-linejoin: round }
+.b-crane .b-solid { fill: var(--crane); stroke: none }
+.b-aura { display: var(--night); fill: url(#isik-hale) }
+.b-spill { display: var(--night); fill: #ffb45c; mix-blend-mode: soft-light }
+.b-lamp path { stroke: var(--lamp); stroke-width: 1.8; fill: none; stroke-linecap: round }
+.b-lamp .b-cone { display: var(--night); fill: url(#isik-koni); stroke: none; transform: translateX(-5px) }
+.b-lamp circle { fill: var(--lit-1) }
+.b-tree path { stroke: color-mix(in oklab, var(--green), var(--shade) 55%); stroke-width: 2.2 }
+.b-tree circle { fill: var(--green) }
+.b-tree circle:nth-of-type(2) { fill: color-mix(in oklab, var(--green), var(--shade) 18%) }
+
+.p-kapali { fill: var(--dark-win) }
+.p-insaat { fill: none; stroke: var(--unaired); stroke-width: 1; stroke-dasharray: 2.4 2 }
+.p-acik.t-0 { fill: var(--lit-0) }
+.p-acik.t-1 { fill: var(--lit-1) }
+.p-acik.t-2 { fill: var(--lit-2) }
+.p-tente { display: var(--day); fill: rgb(var(--mark)) }
+/* Tente çizilemeyecek kadar küçük pencerede gündüz işareti pencerenin kendisidir. */
+.ince .p-acik { fill: light-dark(rgb(var(--mark)), var(--lit-0)) }
+.ince .p-insaat { stroke-width: 0.7; stroke-dasharray: 1.4 1 }
+.p-siradaki { fill: rgb(var(--next)) }
+.p-hale { fill: none; stroke: rgb(var(--next)); stroke-width: 1.8 }
+
+.g-isik-0 { stop-color: var(--light-0) }
+.g-isik-1 { stop-color: var(--light-1) }
+.g-isik-2 { stop-color: var(--light-2) }
+.g-kivilcim { stop-color: var(--spark) }
+.d-tugla { stroke: var(--brick); stroke-width: 0.9; fill: none }
+
+/* Pencerenin yanması: floresan gibi bir kez göz kırpar, ışık dışarı taşar, yerine oturur. */
+.p-kivilcim { pointer-events: none; opacity: 0; animation: yan 680ms linear }
+.p-kivilcim circle { fill: url(#isik-kivilcim); transform-box: fill-box; transform-origin: center; animation: yayil 680ms cubic-bezier(0.23, 1, 0.32, 1) }
+.p-kivilcim rect { fill: var(--spark) }
+@keyframes yan {
+  0% { opacity: 0 }
+  8% { opacity: 1 }
+  18% { opacity: 0.25 }
+  30% { opacity: 1 }
+  100% { opacity: 0 }
+}
+@keyframes yayil {
+  from { transform: scale(0.45) }
+}
+
+/* ---- Gök ---- */
+.gok {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 42%, var(--sky-2) 74%, var(--sky-3) 100%);
+}
+.gok-isik { position: absolute; right: 2.5rem; top: 3.5rem; width: 6rem; height: 6rem; background: var(--sun) }
+@media (min-width: 1024px) {
+  .gok-isik { right: 38%; top: 12%; width: 9.500rem; height: 9.500rem }
+}
+.yildizlar, .kuslar, .tepeler { position: absolute; inset: 0; width: 100%; height: 100% }
+.yildizlar { display: var(--night) }
+.yildizlar circle { fill: #fff8e4 }
+.kuslar { display: var(--day) }
+.kuslar path { fill: none; stroke: rgb(var(--ink)); stroke-width: 1.3; stroke-linecap: round }
+.tepeler { top: auto; height: 46% }
+.tepeler .t1 { fill: var(--ridge-1); opacity: 0.55 }
+.tepeler .t2 { fill: var(--ridge-2); opacity: 0.6 }
+.bulut {
+  display: var(--day);
+  position: absolute;
+  width: 11rem;
+  height: 2.4rem;
+  border-radius: 99px;
+  background: #fff;
+  opacity: 0.72;
+}
+.bulut::before, .bulut::after { content: ''; position: absolute; border-radius: 99px; background: inherit }
+.bulut::before { width: 4.6rem; height: 4.6rem; left: 2rem; bottom: 0.5rem; clip-path: inset(0 0 1.9rem 0) }
+.bulut::after { width: 3.2rem; height: 3.2rem; left: 5.6rem; bottom: 0.9rem; clip-path: inset(0 0 1.5rem 0) }
+.b1 { left: 44%; top: 30% }
+@media (max-width: 1023px) {
+  .b1 { display: none }
+  /* Telefonda metnin arkası boş kalır. */
+  .sahne > .gok .yildizlar, .sahne > .gok .kuslar { mask-image: linear-gradient(180deg, transparent 5rem, transparent 15rem, #000 17rem) }
+}
+.b2 { left: 72%; top: 11%; scale: 0.7; opacity: 0.6 }
+.b3 { left: 6%; top: 58%; scale: 0.85; opacity: 0.55 }
+
+/* ---- Ufuk: uzaktaki gerçek diziler ---- */
+.ufuk {
+  position: absolute;
+  inset: auto 0 -1px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.uzak { flex: none; display: block }
+.u-duvar { fill: var(--far) }
+.u-isik { fill: var(--far-lit); opacity: 0.62 }
+
+/* ---- Sahne ---- */
+.sahne { position: relative; isolation: isolate; margin-top: -4rem; padding-top: 4rem; overflow: hidden }
+.sahne > .gok, .sahne > .ufuk { z-index: -1 }
+.sahne-ust {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1.25rem 1rem;
+}
+@media (min-width: 1024px) {
+  .sahne-ust { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; padding-block: 2.25rem 0; min-height: 21rem; align-items: start }
+}
+.vurgu { color: var(--sky-mark) }
+
+.panel {
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgb(var(--sheet));
+  box-shadow: var(--panel-shadow);
+}
+.panel-metin { padding: 1rem 1.125rem 1.125rem }
+.panel-eylem { display: flex; gap: 0.5rem; margin-top: 0.875rem }
+.panel-eylem > :first-child { flex: 1 }
+@media (max-width: 1023px) {
+  .panel { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr) }
+  .panel-gorsel, .panel-gorsel > * { height: 100% }
+  .panel-gorsel > span { aspect-ratio: auto }
+  .panel-metin { padding: 0.75rem 0.875rem 0.875rem }
+}
+
+/* ---- Sokak ---- */
+.sokak { position: relative }
+.sokak > ul {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-inline: max(1rem, (100vw - 1240px) / 2 + 1rem);
+  /* Kaldırım ve yol: binaların ayağı kaldırımın üst kenarına basar. */
+  background: linear-gradient(180deg, transparent calc(100% - 4.25rem), var(--curb) calc(100% - 4.25rem), var(--curb) calc(100% - 3.75rem), var(--street) calc(100% - 3.75rem), var(--street-2));
+}
+.sokak > ul::-webkit-scrollbar { display: none }
+.parsel { flex: none; content-visibility: auto; position: relative }
+.parsel > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+.parsel .bina { transform-origin: 50% 100%; transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1) }
+.parsel > button:active .bina { transform: scale(0.985) }
+@media (hover: hover) and (pointer: fine) {
+  .parsel > button:hover .bina { transform: translateY(-3px) }
+}
+.tabela {
+  /* Ad binadan geniş olabilir; kutu bina eninde kalır, metin iki satıra iner. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: 100%;
+  min-width: 5.5rem;
+  max-width: 11rem;
+  height: 2.5rem;
+  margin-block: 0.875rem;
+  padding-inline: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  text-align: left;
+  color: var(--plate);
+}
+.parsel > button[aria-pressed='true'] .tabela { color: var(--plate-on) }
+.parsel > button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  bottom: 3.95rem;
+  width: calc(100% - 2.5rem);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--plate-on);
+}
+.sokak-oklar { position: absolute; right: 0; bottom: 0; height: 3.75rem; display: flex; align-items: center; gap: 0.25rem; padding-inline: 4rem 1rem; background: linear-gradient(90deg, transparent, var(--street) 3rem) }
+@media (hover: none) {
+  .sokak-oklar { display: none }
+}
+
+/* Mahalle: aynı sokak alt alta dizilir; her sıranın kendi kaldırımı vardır. */
+.mahalle > ul {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-inline: 0.5rem 0;
+  gap: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, transparent calc(100% - 5rem), var(--curb) calc(100% - 5rem), var(--curb) calc(100% - 4.5rem), var(--street) calc(100% - 4.5rem), var(--street-2) calc(100% - 0.75rem), transparent calc(100% - 0.75rem)) 0 0 / 100% var(--sira) repeat-y;
+}
+.mahalle .parsel { display: flex; align-items: flex-end; height: var(--sira); padding-bottom: 0.75rem; content-visibility: visible }
+.mahalle .parsel > button { position: relative }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-kivilcim { display: none }
+}
+
+/* ---- Sayfa başındaki ufuk ---- */
+.ufuk-bas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: -4rem calc(50% - 50vw) 1.5rem;
+  padding: 6rem 0 5.5rem;
+  border-bottom: 6px solid var(--curb);
+}
+.ufuk-bas > .gok, .ufuk-bas > .ufuk { z-index: -1 }
+.ufuk-bas .gok-isik { right: 14%; top: 18%; width: 6rem; height: 6rem }
+@media (min-width: 1024px) {
+  .ufuk-bas { padding: 7rem 0 8.5rem; margin-bottom: 2rem }
+}
+
+/* ---- Üst çubuk: sahnenin üstünde saydam, kayınca zemin alır ---- */
+.ust { transition: background-color 180ms ease, box-shadow 180ms ease }
+.ust[data-kaydi='true'] { background: rgb(var(--paper)); box-shadow: 0 1px 0 rgb(var(--line)) }
+.ust-bag { border-radius: 10px; padding-inline: 0.75rem; min-height: 2.75rem }
+.ust-bag[aria-current='page'] { background: rgb(var(--ink)); color: rgb(var(--sheet)) }
+@media (hover: hover) and (pointer: fine) {
+  .ust-bag:not([aria-current='page']):hover { background: rgb(var(--ink) / 0.1) }
+}
+.sahne-alt { position: relative }
+.sahne-alt > .ufuk { bottom: 4.25rem }
+.sahne-alt > .sokak { z-index: 1 }
+.bos-sokak { height: 15rem; background: linear-gradient(180deg, transparent calc(100% - 4.25rem), var(--curb) calc(100% - 4.25rem), var(--curb) calc(100% - 3.75rem), var(--street) calc(100% - 3.75rem), var(--street-2)) }
+.sayilar { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 0.75rem }
+.sayilar > div { display: flex; align-items: baseline; gap: 0.4rem }
+.sayilar dd { font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2 }
+@media (min-width: 1024px) {
+  .sayilar { margin-top: 1.5rem; gap: 0.5rem 2.75rem }
+  .sayilar > div { flex-direction: column; gap: 0 }
+  .sayilar dd { font-size: 2.5rem; font-weight: 600; line-height: 1.05 }
+}
+@media (max-width: 1023px) {
+  .sayilar > :nth-child(3) { display: none }
+}
+
+/* ---- Dizi sayfası: binanın içi ---- */
+.kunye { position: relative; isolation: isolate; overflow: hidden; margin-top: -4rem; padding: 6rem 0 3rem; border-bottom: 6px solid var(--curb) }
+.kunye > .gok { z-index: -1 }
+.kunye .gok-isik { right: 6%; top: 5rem }
+@media (min-width: 1024px) { .kunye { padding: 7rem 0 4rem } }
+
+.kule-alan { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) }
+@media (min-width: 1024px) {
+  .kule-alan { grid-template-columns: minmax(0, 1fr) 21rem; column-gap: 2.5rem; align-items: start }
+  .kule-ust { grid-column: 1 / -1 }
+  .kule { grid-area: 2 / 1 }
+  .kule-panel { grid-area: 2 / 2; position: sticky; top: 5rem }
+}
+@media (max-width: 1023px) {
+  /* Telefonda seçili bölüm alt menünün hemen üstünde bekler; pencereye dokunan sonucu görür. */
+  .kule-panel { display: block; order: 3; position: sticky; z-index: 5; bottom: calc(5rem + env(safe-area-inset-bottom)) }
+}
+.kule { position: relative; margin-right: 1.75rem; background: linear-gradient(100deg, var(--light-0), transparent 40%), var(--wall); color: rgb(var(--ink)) }
+.kule::after {
+  /* Yan yüz */
+  content: '';
+  position: absolute;
+  inset: -0.875rem -1.75rem 0 auto;
+  width: 1.75rem;
+  background: color-mix(in oklab, var(--wall), var(--shade) var(--side-mix));
+  clip-path: polygon(0 0.875rem, 100% 0, 100% 100%, 0 100%);
+}
+.kule-cati { position: relative; height: 0.875rem; margin-top: -0.875rem; margin-right: -1.75rem; background: color-mix(in oklab, var(--wall), var(--shade) 16%); clip-path: polygon(1.75rem 0, 100% 0, calc(100% - 1.75rem) 100%, 0 100%) }
+.kule-katlar { border-top: 5px solid var(--band) }
+.kat { border-bottom: 3px solid var(--band) }
+.kat-bodrum { background: color-mix(in oklab, var(--wall), var(--shade) 30%) }
+.kat-bas { display: flex; align-items: center }
+.kat-dugme { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.625rem; min-height: 3rem; padding-inline: 0.75rem; text-align: left; outline-offset: -3px }
+.kat-bag { display: grid; place-items: center; width: 2.75rem; height: 3rem; flex: none; outline-offset: -3px }
+@media (hover: hover) and (pointer: fine) {
+  .kat-dugme:hover, .kat-bag:hover { background: rgb(255 255 255 / 0.1) }
+}
+.pencereler { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 0.875rem 0.75rem; padding: 0.375rem 0.75rem 1rem }
+.pencereler-sik { grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.375rem }
+.pencere {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  border-radius: 5px;
+  text-align: left;
+  background: rgb(var(--sheet));
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pencere:active { transform: scale(0.98) }
+.pencere-cam { position: relative; display: block; aspect-ratio: 16 / 9; margin: 4px 4px 0; overflow: hidden; border-radius: 3px; background: color-mix(in oklab, var(--wall), var(--dark-c) var(--dark-p)) }
+.pencere-kapali .pencere-cam, .pencere-insaat .pencere-cam {
+  /* Gece karanlık cam ve soluk yansıma, gündüz inik kepenk. */
+  background: var(--kapali-cam);
+}
+.pencere-insaat .pencere-cam { background: none; border: 1.5px dashed rgb(var(--ink-mute)) }
+.pencere-no { position: absolute; left: 0.5rem; bottom: 0.125rem; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: rgb(var(--ink)) }
+.pencere-insaat .pencere-no { color: rgb(var(--ink-mute)) }
+.pencere-ad { display: block; padding: 0.375rem 0.5rem 0.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.3 }
+.pencere-etiket { position: absolute; right: 0.375rem; top: 0.375rem; padding: 0.125rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgb(var(--next)); color: var(--next-ink) }
+.pencere-acik { box-shadow: 0 0 0 2.5px rgb(var(--mark)), var(--lit-shadow) }
+.pencere-acik::before {
+  /* Gündüz: pencerenin üstünde açık tente. */
+  content: '';
+  display: var(--day);
+  position: absolute;
+  z-index: 1;
+  inset: -5px -5px auto;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, rgb(var(--mark)) 0 12px, #fff3ea 12px 24px);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+}
+.pencere-sirada { box-shadow: 0 0 0 3px rgb(var(--next)) }
+.pencere[aria-pressed='true'] { outline: 2.5px solid rgb(var(--ink)); outline-offset: 4px }
+.pencereler-sik .pencere { align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.pencereler-sik .pencere-acik { background: rgb(var(--mark)); color: rgb(var(--on-mark)); box-shadow: none }
+.pencereler-sik .pencere-acik::before { display: none }
+.pencereler-sik .pencere-insaat { background: none; border: 1.5px dashed rgb(var(--ink-soft)) }
+.kule-giris { height: 4.5rem; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in oklab, var(--wall), var(--shade) var(--base-mix)) }
+.kule-kapi { width: 2.75rem; height: 3.5rem; border-radius: 1.375rem 1.375rem 0 0; background: var(--door); box-shadow: 0 0 0 4px var(--band) }
+
+/* Zemin kat: künye, platform ve fragman vitrinleri */
+.vitrinler { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) }
+@media (min-width: 1024px) {
+  .vitrinler { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .vitrinler:has(.vitrin-genis) { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) }
+  .vitrin-genis { grid-area: 1 / 2 / 3 / 3 }
+}
+.vitrin { border-radius: 0 0 18px 18px; background: rgb(var(--sheet)); padding: 0 1.25rem 1.25rem; box-shadow: var(--panel-shadow) }
+.vitrin::before {
+  content: '';
+  display: block;
+  height: 1.5rem;
+  margin: 0 -1.25rem 1.125rem;
+  background: repeating-linear-gradient(90deg, var(--tente-a) 0 1.5rem, var(--tente-b) 1.5rem 3rem);
+  mask: linear-gradient(#000 0 0) top / 100% 0.875rem no-repeat, radial-gradient(0.75rem 0.625rem at 50% 0, #000 98%, transparent) 0 0.875rem / 1.5rem 0.625rem repeat-x;
+}
+.kemer { border-radius: 999px 999px 6px 6px }
+
+/* ---- Film sayfası: açık hava sineması ---- */
+.acikhava { position: relative; isolation: isolate; overflow: hidden; margin-top: -4rem; padding-top: 6rem; background: var(--sky-1) }
+.acikhava > .gok { z-index: -1 }
+.acikhava .gok-isik { right: 3%; top: 4.5rem; width: 6rem; height: 6rem }
+.acikhava::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 5.5rem; background: linear-gradient(180deg, var(--curb) 0.375rem, var(--street) 0.375rem, var(--street-2)) }
+.acikhava-ic { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) }
+.acikhava-bilgi { padding-bottom: 2.5rem }
+.perde { align-self: end }
+@media (min-width: 1024px) {
+  .acikhava { padding-top: 7rem }
+  .acikhava-ic { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 1.75rem 3.5rem }
+  .acikhava-bas { grid-column: 1 / -1 }
+  .acikhava-bilgi { grid-area: 2 / 1; padding-bottom: 7rem }
+  .perde { grid-area: 2 / 2; padding-bottom: 1.25rem }
+}
+@media (max-width: 1023px) {
+  .acikhava::after { display: none }
+}
+.perde-cerceve { position: relative; padding: 15px; border-radius: 8px; background: var(--perde); box-shadow: var(--panel-shadow) }
+.perde-cerceve::before {
+  /* Çerçevedeki ampuller */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  --a: radial-gradient(circle, var(--ampul) 0 2.6px, transparent 3.4px);
+  background: var(--a) 0 0 / 20px 15px repeat-x, var(--a) 0 100% / 20px 15px repeat-x, var(--a) 0 0 / 15px 20px repeat-y, var(--a) 100% 0 / 15px 20px repeat-y;
+}
+.perde-acik .perde-cerceve { --ampul: var(--ampul-acik); box-shadow: var(--perde-isik) }
+.perde-cerceve::after { content: ''; position: absolute; z-index: -1; left: 12%; right: 12%; top: 100%; height: 3.25rem; border: solid var(--prop); border-width: 0 7px }
+.koltuklar { position: relative; display: flex; justify-content: center; gap: 0.375rem; margin-top: 1.5rem }
+.koltuk { width: 2.125rem; height: 1.75rem; border-radius: 0.5rem 0.5rem 3px 3px; background: var(--koltuk); box-shadow: inset 0 -0.5rem 0 rgb(0 0 0 / 0.14) }
+.koltuk-dolu { background: rgb(var(--mark)) }
+@media (max-width: 1023px) { .koltuklar { margin-top: 0.875rem } .koltuk { width: 1.625rem; height: 1.25rem } }
+
+/* ---- Dizilerim: mahalle ---- */
+.mahalle-alan { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) }
+@media (min-width: 1024px) {
+  .mahalle-alan { grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; align-items: start }
+  .mahalle-alan > .panel { position: sticky; top: 5rem }
+}
+@media (max-width: 1023px) {
+  .mahalle-alan > .panel { order: 2; position: sticky; z-index: 5; bottom: calc(5rem + env(safe-area-inset-bottom)) }
+}
+
+.kat-serit > span { height: 1rem; border-radius: 3px 3px 1px 1px }
+
+/* Metnin arkası boş kalır: başlıklı bantlarda bulut ve gök cismi yazıya binmez. */
+.ufuk-bas .b1, .ufuk-bas .b3, .kunye .b1, .kunye .b3, .acikhava .b1, .acikhava .b3 { display: none }
+@media (max-width: 1023px) {
+  .ufuk-bas .gok-isik, .acikhava .gok-isik, .ufuk-bas .b2, .acikhava .b2 { display: none }
+  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { opacity: 0.4 }
+  .pencereler { grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)) }
+  .pencereler-sik { grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)) }
+}
+
+/* Binası olmayan sahneler: hata, bulunamayan sayfa, giriş */
+.duyuru { padding-top: 7rem; min-height: 34rem; display: flex; flex-direction: column }
+.duyuru .bos-sokak { position: relative; margin-top: auto }
+.lamba { position: absolute; left: 58%; bottom: 4.25rem; width: 5px; height: 9rem; border-radius: 3px 3px 0 0; background: var(--lamp) }
+.lamba::before { content: ''; position: absolute; left: -1.25rem; top: 0; width: 1.5rem; height: 0.75rem; border-radius: 0.75rem 0.75rem 3px 3px; background: var(--lit-1) }
+.lamba::after { content: ''; display: var(--night); position: absolute; right: -1.750rem; top: 0.75rem; width: 7rem; height: 8.25rem; background: linear-gradient(180deg, rgb(255 217 138 / 0.45), transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%) }
+.giris-sahne { position: relative; isolation: isolate; display: none; flex-direction: column; overflow: hidden }
+.giris-sahne > .gok { z-index: -1 }
+.giris-sahne .gok-isik, .giris-sahne .bulut { display: none }
+@media (min-width: 1024px) { .giris-sahne { display: flex } }
+
+/* ---- Takvim ---- */
+.hafta { display: grid; gap: 0.5rem }
+.gun { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; align-items: start; border-radius: 14px; padding: 0.625rem 0.875rem; background: rgb(var(--sheet) / 0.55); color: rgb(var(--ink-soft)) }
+.gun-dolu { background: rgb(var(--sheet)); color: rgb(var(--ink)); box-shadow: 0 1px 2px rgb(8 20 60 / 0.16), 0 8px 18px -10px rgb(8 20 60 / 0.45) }
+.gun-ad { font-size: 1rem; padding-block: 0.25rem }
+.gun-ic { padding-top: 0.25rem }
+.gun[aria-current] { box-shadow: 0 0 0 2.5px rgb(var(--mark)) }
+.gun[aria-current] .gun-ad > :first-child { color: rgb(var(--mark)) }
+@media (min-width: 1024px) {
+  .hafta { grid-template-columns: repeat(7, minmax(0, 1fr)) }
+  .gun { display: flex; flex-direction: column; min-height: 15rem; padding: 0.75rem }
+  .gun-ic { width: 100% }
+  .gun-ic a { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0 0 0.75rem }
+  .gun-ic a > :first-child { width: 5.5rem }
+  .gun-ic .line-clamp-1 { -webkit-line-clamp: 3 }
+}
+.ay-gun { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; width: 100%; min-height: 4rem; padding: 0.375rem; border-radius: 6px; text-align: left; background: rgb(var(--sheet)); transition: background-color 150ms ease }
+.ay-gun:hover { background: rgb(var(--well)) }
+.ay-gun-yayin { outline: 1.5px dashed rgb(var(--ink-mute)); outline-offset: -1.5px }
+.ay-gun-izlendi { box-shadow: inset 0 0 0 2px rgb(var(--mark)); outline: none }
+.ay-gun[aria-pressed='true'] { background: rgb(var(--well)); outline: 2.5px solid rgb(var(--ink)); outline-offset: 1px }
+.ay-gun:focus-visible { outline: 2.5px solid rgb(var(--ink)); outline-offset: 2px }
+@media (min-width: 640px) { .ay-gun { min-height: 6rem; padding: 0.5rem } }
+
+/* ---- Profil ---- */
+.yil-sokak { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 0.5rem; height: 13rem; background: linear-gradient(180deg, transparent calc(100% - 1.75rem), var(--curb) calc(100% - 1.75rem), var(--curb) calc(100% - 1.5rem), transparent 0) }
+@media (max-width: 639px) { .yil-sokak { gap: 0 0.1875rem } }
+.yil-sokak li { display: grid; grid-template-rows: 1.375rem minmax(0, 1fr) 1.75rem; justify-items: center; align-items: end }
+.ay-bina {
+  width: 61px;
+  min-height: 0;
+  background-color: var(--w3);
+  background-image: linear-gradient(90deg, var(--wall-ay) 5px, transparent 5px), linear-gradient(180deg, var(--wall-ay) 5px, transparent 5px), linear-gradient(var(--lit-ay), var(--lit-ay));
+  background-size: 14px 16px, 14px 16px, auto;
+  --wall-ay: var(--w4);
+  --lit-ay: color-mix(in oklab, rgb(var(--mark)) 62%, var(--w4));
+}
+.ay-en { --lit-ay: rgb(var(--mark)); --wall-ay: var(--w0) }
+.ay-ad { align-self: end; font-size: 0.8125rem; font-weight: 600; color: rgb(var(--ink-soft)) }
+.tur-cubuk { display: block; height: 0.875rem; background: rgb(var(--well)); mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 15px); border-radius: 2px }
+.tur-cubuk > span { display: block; height: 100%; background: rgb(var(--mark)) }
+
+/* ---- Sezon sayfası ---- */
+.sahne-izlendi { box-shadow: 0 0 0 2.5px rgb(var(--mark)) }
+.sahne-kapali { display: block; align-self: start }
+.sahne-kapali .pencere-cam { margin: 0; border-radius: 6px }
+
+/* Gök cismi yazıya ve düğmeye binmez; yıldızlar üst çubuğun altından başlar. */
+.yildizlar, .kuslar { mask-image: linear-gradient(180deg, transparent 3.75rem, #000 5.5rem) }
+.ufuk-bas .gok-isik, .acikhava .gok-isik { right: max(1rem, calc(50% - 44rem)); top: 4.5rem }
+@media (max-width: 1400px) { .ufuk-bas .gok-isik, .acikhava .gok-isik { display: none } }
+@media (max-width: 1023px) { .ay-bina { width: 33px } }
+@media (max-width: 639px) { .ay-bina { width: 19px } }
+.duyuru .b1, .duyuru .b3 { display: none }
+.lamba::before { background: light-dark(var(--lamp), var(--lit-1)) }
+.ufuk-bas .b2, .kunye .b2, .acikhava .b2, .duyuru .b2 { left: 68%; top: 5.5rem }
+.hafta:not(:has(.gun-dolu)) .gun { min-height: 0 }
+@media (max-width: 1023px) {
+  /* Telefonda mahalle panelin arkasında kalmasın: panel afişsiz ve alçak. */
+  .mahalle-alan > .panel { grid-template-columns: minmax(0, 1fr) }
+  .mahalle-alan > .panel .panel-gorsel, .mahalle-alan > .panel .edge { display: none }
+  .mahalle-alan > .panel .panel-eylem { margin-top: 0.5rem }
+}

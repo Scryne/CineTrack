@@ -112,7 +112,7 @@ function RandomPick({ lib }: { lib: Library }) {
     return (
         <section aria-labelledby="rastgele">
             <h2 id="rastgele" className="mb-4 text-title">Seçemiyorsan</h2>
-            <div className="flex gap-5 rounded-panel bg-sheet p-4 sm:gap-8 sm:p-6">
+            <div className="flex gap-5 rounded-panel bg-sheet p-4 shadow-print sm:gap-8 sm:p-6">
                 <Link href={mediaHref(item)} aria-label={item.title} className="w-28 shrink-0 self-start sm:w-44"><Poster path={item.posterPath} title={item.title} sizes="180px" /></Link>
                 <div className="min-w-0 flex-1" aria-live="polite">
                     <h3 className="text-xl leading-tight sm:text-2xl">{item.title}</h3>
@@ -149,9 +149,9 @@ function Favourites({ lib }: { lib: Library }) {
                 {items.length > 0 && <Button size="sm" icon={Copy} onClick={copy}>Listeyi kopyala</Button>}
             </div>
             {items.length ? (
-                <ol className="grid grid-cols-1 gap-x-10 border-b border-line md:grid-cols-2">
+                <ol className="grid grid-cols-1 gap-x-10 rounded-panel bg-sheet px-4 py-2 shadow-print sm:px-5 md:grid-cols-2">
                     {items.map((r, i) => (
-                        <li key={mediaKey(r.type, r.id)} className="border-t border-line">
+                        <li key={mediaKey(r.type, r.id)}>
                             <Link href={mediaHref(r)} className="group flex items-center gap-4 py-2.5 -outline-offset-2">
                                 <span className="edge w-6 text-right">{i + 1}</span>
                                 <Poster path={r.posterPath} title="" sizes="40px" className="w-10 shrink-0" />

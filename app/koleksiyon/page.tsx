@@ -32,7 +32,7 @@ function Collection() {
     const [films, series] = (['film', 'dizi'] as MediaType[]).map((t) => lib.watched.filter((w) => w.type === t).length)
     return (
         <div className="page">
-            <PageHead title={films + series ? `${films.toLocaleString('tr-TR')} film ve ${series.toLocaleString('tr-TR')} dizi izledin.` : 'Koleksiyonum'}>
+            <PageHead title={films + series ? `${[films && `${films.toLocaleString('tr-TR')} film`, series && `${series.toLocaleString('tr-TR')} dizi`].filter(Boolean).join(' ve ')} izledin.` : 'Koleksiyonum'}>
                 {waitingCount(lib) ? `İzleme listende ${waitingCount(lib).toLocaleString('tr-TR')} yapım bekliyor.` : null}
             </PageHead>
             <Tabs

@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { Suspense, useMemo, type ReactNode } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Compass } from 'lucide-react'
 import { daysFromToday, formatMinutes, parseDay, relativeDay } from '@/lib/dates'
 import { lastWatchedAt, type Library } from '@/lib/library'
@@ -15,12 +15,19 @@ import { seriesStatus } from '@/components/series/SeriesDetail'
 import { UpNextItem } from '@/components/home/UpNext'
 import { ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ErrorState, PageLoading, PartialNotice } from '@/components/ui/Feedback'
+import { NextPanel } from '@/components/city/NextPanel'
+import { Street } from '@/components/city/Street'
+import { useMedia } from '@/hooks/useMedia'
 import { PageHead } from '@/components/ui/PageHead'
-import { Tabs } from '@/components/ui/Tabs'
+import { Segmented, Tabs } from '@/components/ui/Tabs'
 
 const TABS = ['devam', 'bekleyen', 'tamam'] as const
 type Tab = (typeof TABS)[number]
 const SORTS = ['son', 'ilerleme', 'ad'] as const
+const VIEWS = ['sehir', 'liste'] as const
+const SCALES = ['uzak', 'orta', 'yakin'] as const
+/** Uzaklığa göre en yüksek binanın boyu: geniş ekran, telefon. */
+const HEIGHT = { uzak: [92, 74], orta: [168, 124], yakin: [264, 196] } as const
 
 /** Devam: başlanmış ve izlenecek bölüm var. Tamam: yayınlanan her bölüm izlendi. Bekleyen: henüz başlanmadı. */
 function bucket(s: TrackedSeries, lib: Library): Tab {
@@ -30,6 +37,8 @@ function bucket(s: TrackedSeries, lib: Library): Tab {
     if (watched > 0 || lib.progress.some((p) => p.type === 'dizi' && p.tmdbId === s.id)) return 'devam'
     return 'bekleyen'
 }
+
+const LABEL: Record<Tab, string> = { devam: 'İzlemekte olduğun diziler', bekleyen: 'Başlamadığın diziler', tamam: 'Tamamladığın diziler' }
 
 const EMPTY: Record<Tab, [string, string]> = {
     devam: ['İzlemekte olduğun dizi yok', 'Bir dizinin ilk bölümünü işaretlediğinde burada, sıradaki bölümüyle görünür.'],
@@ -44,6 +53,10 @@ function MySeries() {
     const tab = oneOf(params.get('sekme'), TABS, 'devam')
     const sort = oneOf(params.get('sirala'), SORTS, 'son')
 
+    const view = oneOf(params.get('gorunum'), VIEWS, 'sehir')
+    const wide = useMedia('(min-width: 1024px)')
+    const [picked, setPicked] = useState<string | null>(null)
+
     const groups = useMemo(() => {
         const g: Record<Tab, TrackedSeries[]> = { devam: [], bekleyen: [], tamam: [] }
         if (lib) for (const s of tracked.series) g[bucket(s, lib)].push(s)
@@ -57,6 +70,10 @@ function MySeries() {
         return list
     }, [groups, tab, sort])
 
+    // Çok dizili şehir uzaktan açılır; seçim adreste durur.
+    const scale = oneOf(params.get('olcek'), SCALES, rows.length > 24 || !wide ? 'uzak' : 'orta')
+    const selected = rows.find((s) => s.id === picked) ?? rows[0]
+
     if (libError) return <div className="page py-10"><ErrorState error={libError} onRetry={reload} /></div>
     if (!lib || tracked.loading) return <PageLoading label="Diziler yükleniyor" />
 
@@ -64,7 +81,7 @@ function MySeries() {
     return (
         <div className="page">
             <PageHead title={groups.devam.length ? `${groups.devam.length} dizide ${left.toLocaleString('tr-TR')} bölümün var.` : 'Dizilerim'}>
-                {groups.devam.length ? 'Sıradaki bölümü işaretle, şerit bir kare ilerlesin.' : null}
+                {groups.devam.length ? 'Sıradaki bölümü işaretle, binanda bir pencere daha yansın.' : null}
             </PageHead>
             {tracked.failed > 0 && <PartialNotice onRetry={tracked.reload}>{tracked.failed} dizinin bilgisi gelmedi; aşağıda eksik.</PartialNotice>}
             {tracked.pending > 0 && <p role="status" className="mb-2 text-sm text-ink-mute">{tracked.pending} dizi daha yükleniyor.</p>}
@@ -87,19 +104,28 @@ function MySeries() {
                         </EmptyState>
                     ) : (
                         <>
-                            <div className="flex justify-end py-4">
-                                <select aria-label="Sıralama" className="field w-auto" value={sort} onChange={(e) => update({ sirala: e.target.value === 'son' ? null : e.target.value })}>
+                            <div className="flex flex-wrap items-center gap-2 py-4">
+                                <Segmented label="Görünüm" value={view} onChange={(v) => update({ gorunum: v === 'sehir' ? null : v })} items={[{ value: 'sehir', label: 'Şehir' }, { value: 'liste', label: 'Liste' }]} />
+                                {view === 'sehir' && (
+                                    <Segmented label="Yakınlık" value={scale} onChange={(v) => update({ olcek: v })} items={[{ value: 'uzak', label: 'Uzak' }, { value: 'orta', label: 'Orta' }, { value: 'yakin', label: 'Yakın' }]} />
+                                )}
+                                <select aria-label="Sıralama" className="field w-auto sm:ml-auto" value={sort} onChange={(e) => update({ sirala: e.target.value === 'son' ? null : e.target.value })}>
                                     <option value="son">Son dokunduğum</option>
                                     <option value="ilerleme">En çok ilerleyen</option>
                                     <option value="ad">Ada göre</option>
                                 </select>
                             </div>
-                            {tab === 'devam' ? (
-                                <ul className="grid grid-cols-1 gap-x-10 border-b border-line lg:grid-cols-2">
+                            {view === 'sehir' ? (
+                                <div className="mahalle-alan">
+                                    <Street wrap items={rows} lib={lib} selected={selected.id} onSelect={setPicked} height={HEIGHT[scale][wide ? 0 : 1]} label={LABEL[tab]} />
+                                    <NextPanel item={selected} lib={lib} />
+                                </div>
+                            ) : tab === 'devam' ? (
+                                <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                                     {rows.map((s) => <UpNextItem key={s.id} item={s} lib={lib} />)}
                                 </ul>
                             ) : (
-                                <ul className="grid grid-cols-1 gap-x-10 border-b border-line lg:grid-cols-2">
+                                <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                                     {rows.map((s) => <SeriesRow key={s.id} item={s} lib={lib} tab={tab} />)}
                                 </ul>
                             )}
@@ -122,7 +148,7 @@ function SeriesRow({ item, lib, tab }: { item: TrackedSeries; lib: Library; tab:
     const waited = added ? -daysFromToday(new Date(added)) : null
     const facts: ReactNode[] = tab === 'tamam'
         ? [
-              nextDate && next ? `S${next.season_number} B${next.episode_number} ${relativeDay(nextDate)}` : seriesStatus(detail.status),
+              nextDate && next ? `${next.season_number}. sezon ${next.episode_number}. bölüm ${relativeDay(nextDate)}` : seriesStatus(detail.status),
               progress.watched > 0 && `${formatMinutes(progress.watched * minutes)} izledin`,
               last && `son: ${relativeDay(new Date(last))}`,
           ]
@@ -131,12 +157,12 @@ function SeriesRow({ item, lib, tab }: { item: TrackedSeries; lib: Library; tab:
               waited !== null && (waited > 0 ? `${waited.toLocaleString('tr-TR')} gündür bekliyor` : 'Bugün ekledin'),
           ]
     return (
-        <li className="border-t border-line">
-            <Link href={`/dizi/${id}`} className="group flex gap-4 py-4 -outline-offset-2">
+        <li className="rounded-panel bg-sheet shadow-print">
+            <Link href={`/dizi/${id}`} className="group flex gap-4 rounded-panel p-3 sm:p-4">
                 <Poster path={detail.poster_path} title={detail.name} sizes="80px" className="w-20 shrink-0 self-start" />
                 <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-3">
-                        <span className="condensed line-clamp-2 text-lg font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{detail.name}</span>
+                        <span className="line-clamp-2 text-lg font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{detail.name}</span>
                         {rating && <RatingMark value={rating} />}
                     </span>
                     <span className="edge mt-1 block">{facts.filter(Boolean).join(' · ')}</span>

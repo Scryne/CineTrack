@@ -17,7 +17,7 @@ const PER_DAY = 3
 type Entry = MediaRef & { label: string; watched: boolean }
 
 /**
- * Zaman şeridi (ürünün imzası): bir ay geri, bir ay ileri. Solda izlenenler, sağda çıkacaklar, ortada bugün.
+ * Günlük: bir ay geri, bir ay ileri. Solda izlenenler, sağda çıkacaklar, ortada bugün.
  * Boş gün ince bir çentiğe iner; şerit böylece boşluk değil, izlemenin yoğunluğunu gösterir.
  */
 export function TimeStrip({ lib, series, releases, loading }: { lib: Library; series: TrackedSeries[]; releases: Release[]; loading: boolean }) {
@@ -62,7 +62,9 @@ export function TimeStrip({ lib, series, releases, loading }: { lib: Library; se
     }, [days])
 
     return (
-        <section aria-label="Zaman şeridi: son otuz gün ve gelecek otuz gün" className="border-y border-line bg-sheet">
+        <section aria-label="Zaman şeridi: son otuz gün ve gelecek otuz gün" >
+            <h2 className="text-title">Son ay ve gelecek ay</h2>
+            <p className="mb-3 mt-1 text-sm text-ink-mute">Solda izlediklerin, sağda çıkacaklar</p>
             <ol
                 ref={scroller}
                 tabIndex={0}
@@ -70,7 +72,7 @@ export function TimeStrip({ lib, series, releases, loading }: { lib: Library; se
                 onPointerDown={() => (touched.current = true)}
                 onWheel={() => (touched.current = true)}
                 onKeyDown={() => (touched.current = true)}
-                className="scroller items-stretch px-4 -outline-offset-2 sm:px-8"
+                className="scroller items-stretch rounded-panel bg-sheet px-4 shadow-print -outline-offset-2 sm:px-6"
             >
                 {days.map(({ date, key, entries }) => {
                     const offset = daysFromToday(date)

@@ -21,7 +21,7 @@ export function WatchBar({ back, title, sub, children }: { back: string; title: 
             <Link href={back} className="-ml-2 flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-1 hover:text-ink">
                 <ChevronLeft size={20} aria-hidden className="shrink-0 text-ink-mute" />
                 <span className="min-w-0">
-                    <span className="condensed block truncate font-semibold leading-tight">{title}</span>
+                    <span className="block truncate font-semibold leading-tight">{title}</span>
                     {sub && <span className="edge block truncate">{sub}</span>}
                 </span>
                 <span className="sr-only">: ayrıntı sayfasına dön</span>

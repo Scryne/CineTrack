@@ -2,23 +2,35 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bağlantı yok · CineTrack</title>
+<script>try{var t=localStorage.getItem('cinetrack-isik');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--p:#E9ECED;--i:#14181B;--s:#3F484D}
-@media (prefers-color-scheme:dark){:root{--p:#0F1214;--i:#ECEFF0;--s:#BCC5CA}}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;background:var(--p);color:var(--i);font:1rem/1.5 system-ui,sans-serif}
-main{max-width:34rem;margin:0 auto;padding:1.5rem}
-h1{font-size:2rem;line-height:1.1;letter-spacing:-.02em;margin:0 0 .75rem}
-p{color:var(--s);margin:0 0 1.5rem}
-button{height:2.75rem;padding:0 1rem;border:0;border-radius:8px;background:var(--i);color:var(--p);font:600 1rem system-ui,sans-serif;cursor:pointer}
+:root,[data-theme=light]{color-scheme:light;--i:#10304a;--b:#c23a1c;--o:#fff;--g:linear-gradient(180deg,#6fc0ec,#a3d7f2 42%,#d3edf8 74%,#fff1cf);--t1:#a9cfd9;--t2:#8dbdbb;--k:#f1f8fc;--y:#c6d9e5;--l:#51708a;--n:0}
+[data-theme=dark]{color-scheme:dark;--i:#f3f4ff;--b:#ffcf6b;--o:#2a1c00;--g:linear-gradient(180deg,#0e1440,#2a2f74 42%,#7f4f80 74%,#f0975f);--t1:#5a4176;--t2:#33306a;--k:#2c3570;--y:#10153c;--l:#5a64a0;--n:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--i:#f3f4ff;--b:#ffcf6b;--o:#2a1c00;--g:linear-gradient(180deg,#0e1440,#2a2f74 42%,#7f4f80 74%,#f0975f);--t1:#5a4176;--t2:#33306a;--k:#2c3570;--y:#10153c;--l:#5a64a0;--n:1}}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--g);color:var(--i);font:500 1.0625rem/1.5 Urbanist,system-ui,sans-serif}
+main{box-sizing:border-box;width:100%;max-width:40rem;margin:0 auto;padding:18vh 1.5rem 2rem;flex:1}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 .75rem;text-wrap:balance}
+p{margin:0 0 1.5rem;max-width:34rem}
+button{min-height:2.75rem;padding:0 1.25rem;border:0;border-radius:12px;background:var(--b);color:var(--o);font:700 1rem Urbanist,system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+svg{display:block;width:100%;height:15rem}
 </style>
 </head>
 <body>
 <main>
 <h1>İnternet bağlantın yok.</h1>
-<p>Film bilgileri TMDB’den geldiği için sayfa açılamadı. Arşivin bu tarayıcıda duruyor; bağlantı gelince kaldığın yerden sürer.</p>
+<p>Film bilgileri TMDB’den geldiği için sayfa açılamadı. Kayıtların silinmedi; bağlantı gelince kaldığın yerden sürer.</p>
 <button onclick="location.reload()">Yeniden dene</button>
 </main>
+<svg aria-hidden="true" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice">
+<path fill="var(--t1)" d="M0 110C160 50 270 60 420 102S700 30 880 74s300 40 560-20V240H0z"/>
+<path fill="var(--t2)" d="M0 150C220 100 380 160 620 132s360-50 520-14 200 20 300 0V240H0z"/>
+<path fill="var(--y)" d="M0 206h1440v34H0z"/><path fill="var(--k)" d="M0 200h1440v7H0z"/>
+<path opacity="var(--n)" fill="#ffd98a" fill-opacity=".35" d="M722 92l-44 108h88z"/>
+<path fill="none" stroke="var(--l)" stroke-width="5" stroke-linecap="round" d="M744 200V96q0-12-20-12"/>
+<circle cx="722" cy="88" r="7" fill="#ffe2a1"/>
+</svg>
 </body>
 </html>

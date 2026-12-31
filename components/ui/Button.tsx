@@ -7,16 +7,16 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'marked'
 type Size = 'md' | 'sm'
 
 const VARIANTS: Record<Variant, string> = {
-    primary: 'bg-ink text-sheet hover:bg-ink/85',
-    secondary: 'border border-line bg-sheet text-ink hover:border-ink-mute',
+    primary: 'bg-mark text-on-mark hover:brightness-110',
+    secondary: 'bg-well text-ink hover:bg-line',
     quiet: 'text-ink-soft hover:bg-well hover:text-ink',
-    marked: 'border border-mark/60 bg-sheet text-mark hover:border-mark',
+    marked: 'bg-well text-mark ring-1 ring-inset ring-mark hover:bg-line',
 }
-const SIZES: Record<Size, string> = { md: 'h-11 px-4 text-[0.9375rem]', sm: 'h-10 px-3 text-sm' }
+const SIZES: Record<Size, string> = { md: 'h-11 px-4 text-[0.9375rem]', sm: 'h-11 px-3.5 text-[0.9375rem]' }
 
 export const buttonClass = (variant: Variant = 'secondary', size: Size = 'md', className?: string) =>
     cn(
-        'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,filter,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],
         className
@@ -74,7 +74,7 @@ export function IconButton({
             aria-label={label}
             title={label}
             className={cn(
-                'inline-flex size-10 shrink-0 items-center justify-center rounded-control transition-[background-color,color,transform] duration-150 hover:bg-well active:scale-95 disabled:pointer-events-none disabled:opacity-50',
+                'inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-[background-color,color,transform] duration-150 hover:bg-well active:scale-95 disabled:pointer-events-none disabled:opacity-50',
                 active ? 'text-mark' : 'text-ink-mute hover:text-ink',
                 className
             )}

@@ -6,7 +6,7 @@ import { Segmented } from '@/components/ui/Tabs'
 import { isYear, LANGUAGES, type ExploreState } from './filters'
 
 const chip = (on: boolean) =>
-    cn('min-h-10 rounded-control border px-3 text-sm font-semibold transition-colors', on ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')
+    cn('min-h-11 rounded-control border px-3 text-sm font-semibold transition-colors', on ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')
 
 /** Süzgeçler. Her değişiklik hemen uygulanır; ayrı bir "uygula" adımı yok. */
 export function FilterPanel({ state, onChange }: { state: ExploreState; onChange: (patch: Partial<ExploreState>) => void }) {

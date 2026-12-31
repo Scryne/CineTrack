@@ -75,7 +75,7 @@ export function ClientSetup() {
             position="bottom-center"
             containerClassName="toaster"
             toastOptions={{
-                style: { background: 'rgb(var(--ink))', color: 'rgb(var(--sheet))', borderRadius: 8, padding: '10px 14px', maxWidth: 'min(92vw, 30rem)', fontSize: 15 },
+                style: { background: 'rgb(var(--ink))', color: 'rgb(var(--sheet))', borderRadius: 14, padding: '10px 16px', fontWeight: 600, maxWidth: 'min(92vw, 30rem)', fontSize: 15 },
             }}
         />
         </>

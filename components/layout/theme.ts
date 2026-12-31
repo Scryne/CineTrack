@@ -8,6 +8,8 @@ const EVENT = 'cinetrack:isik'
 /** Boyamadan önce çalışır: kayıtlı seçim uygulanır, sayfa yanlış ışıkla parlamaz. */
 export const THEME_SCRIPT = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`
 
+const BAR = { light: '#6FC0EC', dark: '#0E1440' }
+
 const read = (): Theme => {
     const t = document.documentElement.dataset.theme
     return t === 'light' || t === 'dark' ? t : 'system'
@@ -22,6 +24,10 @@ export function setTheme(theme: Theme) {
     } catch {
         // Depo kapalıysa seçim yalnız bu sayfada geçerlidir.
     }
+    // Telefonun durum çubuğu da seçilen vakte uyar.
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+        m.content = BAR[theme === 'system' ? (m.media.includes('dark') ? 'dark' : 'light') : theme]
+    })
     window.dispatchEvent(new Event(EVENT))
 }
 

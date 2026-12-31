@@ -1,12 +1,19 @@
 import type { ReactNode } from 'react'
+import { Horizon } from '@/components/city/Horizon'
 
-/** Sayfa başı: başlık adı değil durumu söyler. */
+/** Cümledeki sayıları izlenenin rengine boyar. */
+export const Highlight = ({ children }: { children: string }) =>
+    children.split(/(\d[\d.]*)/).map((part, i) => (i % 2 ? <span key={i} className="vurgu tabular-nums">{part}</span> : part))
+
+/** Sayfa başı: başlık adı değil durumu söyler, arkasında şehrin ufku durur. */
 export const PageHead = ({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) => (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-6 pt-8 sm:pt-10">
-        <div className="min-w-0 max-w-3xl">
-            <h1 className="display">{title}</h1>
-            {children && <p className="mt-2 text-ink-soft">{children}</p>}
+    <Horizon>
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+            <div className="min-w-0 max-w-3xl">
+                <h1 className="display">{typeof title === 'string' ? <Highlight>{title}</Highlight> : title}</h1>
+                {children && <p className="mt-3 max-w-prose text-[1.0625rem]">{children}</p>}
+            </div>
+            {action && <div className="flex flex-wrap gap-2">{action}</div>}
         </div>
-        {action && <div className="flex flex-wrap gap-2">{action}</div>}
-    </div>
+    </Horizon>
 )

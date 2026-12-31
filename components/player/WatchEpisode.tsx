@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 import { Cast, DetailFallback } from '@/components/media/Detail'
 import { RatingInput } from '@/components/media/RatingInput'
 import { WatchedMark } from '@/components/media/Marks'
-import { celebrate } from '@/components/home/UpNext'
+import { celebrate } from '@/lib/celebrate'
 import { Button, IconButton } from '@/components/ui/Button'
 import { ErrorState } from '@/components/ui/Feedback'
 import { Controls } from './Controls'
@@ -39,7 +39,7 @@ export function WatchEpisode({ id, season, episode }: Props) {
     return <Episode key={`${season}-${episode}`} id={id} season={season} episode={episode} series={data.series} detail={data.detail} />
 }
 
-const code = (e: EpisodeRef) => `S${e.seasonNumber} B${e.episodeNumber}`
+const code = (e: EpisodeRef) => `${e.seasonNumber}. sezon ${e.episodeNumber}. bölüm`
 
 function Episode({ id, season, episode, series, detail }: Props & { series: TMDBSeriesDetail; detail: TMDBSeasonDetail }) {
     const router = useRouter()
@@ -63,7 +63,7 @@ function Episode({ id, season, episode, series, detail }: Props & { series: TMDB
     const go = useCallback((e: EpisodeRef) => router.push(`/izle/dizi/${id}/${e.seasonNumber}/${e.episodeNumber}`), [router, id])
     const mark = async () => {
         if (!lib || seen) return
-        const finished = await markEpisodes(series, [{ seasonNumber: season, episodeNumber: episode }], lib, `S${season} B${episode} izlendi`)
+        const finished = await markEpisodes(series, [{ seasonNumber: season, episodeNumber: episode }], lib, `${code({ seasonNumber: season, episodeNumber: episode })} izlendi`)
         if (finished) void celebrate()
     }
     const before = useWatchSession(
@@ -122,7 +122,7 @@ function Episode({ id, season, episode, series, detail }: Props & { series: TMDB
 
     return (
         <WatchShell onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-            <WatchBar back={`/dizi/${id}`} title={series.name} sub={`S${season} B${episode}${current ? ` ${current.name}` : ''}`}>
+            <WatchBar back={`/dizi/${id}`} title={series.name} sub={`${season}. sezon ${episode}. bölüm${current ? ` ${current.name}` : ''}`}>
                 <IconButton label={prev ? `Önceki bölüm, ${code(prev)}` : 'Önceki bölüm yok'} icon={SkipBack} disabled={!prev} onClick={() => prev && go(prev)} className="size-11" />
                 <IconButton label={next && canGoNext ? `Sonraki bölüm, ${code(next)}` : 'Yayınlanmış sonraki bölüm yok'} icon={SkipForward} disabled={!canGoNext} onClick={() => next && go(next)} className="size-11" />
             </WatchBar>
@@ -142,7 +142,7 @@ function Episode({ id, season, episode, series, detail }: Props & { series: TMDB
                 <div className="grid gap-x-12 gap-y-10 pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
                     <div>
                         <h1 className="text-2xl leading-tight tracking-tight">
-                            <span className="tabular-nums text-ink-mute">S{season} B{episode}</span> {current?.name ?? 'Bölüm bilgisi yok'}
+                            <span className="block text-base font-bold tabular-nums text-mark">{season}. sezon {episode}. bölüm</span> {current?.name ?? 'Bölüm bilgisi yok'}
                         </h1>
                         <p className="edge mt-1.5">{[formatDate(current?.air_date), formatMinutes(current?.runtime)].filter(Boolean).join(' · ')}</p>
                         <ResumeNote seconds={before} />
@@ -156,7 +156,7 @@ function Episode({ id, season, episode, series, detail }: Props & { series: TMDB
                                 onClick={async () => {
                                     if (!lib) return
                                     setBusy(true)
-                                    if (seen) await unmarkEpisodes(id, [{ seasonNumber: season, episodeNumber: episode }], lib, `S${season} B${episode} işareti kalktı`)
+                                    if (seen) await unmarkEpisodes(id, [{ seasonNumber: season, episodeNumber: episode }], lib, `${code({ seasonNumber: season, episodeNumber: episode })} izlenmedi olarak işaretlendi`)
                                     else await mark()
                                     setBusy(false)
                                 }}
@@ -196,7 +196,7 @@ function EpisodePicker({ id, series, initial, season, episode, watched }: Props 
             {error ? (
                 <ErrorState error={error} onRetry={reload} className="mt-3" />
             ) : (
-                <ol className="mt-3 max-h-[28rem] overflow-y-auto overscroll-contain border-y border-line">
+                <ol className="mt-3 max-h-[28rem] overflow-y-auto overscroll-contain rounded-panel bg-sheet px-2 shadow-print">
                     {!shown && Array.from({ length: 6 }, (_, i) => <li key={i} className="skeleton my-2 h-11" />)}
                     {shown?.episodes.map((e) => {
                         const here = selected === season && e.episode_number === episode
@@ -206,10 +206,10 @@ function EpisodePicker({ id, series, initial, season, episode, watched }: Props 
                             <>
                                 <span className="w-7 shrink-0 text-right tabular-nums text-ink-mute">{e.episode_number}</span>
                                 <span className={cn('min-w-0 flex-1 truncate', here && 'font-semibold')}>{e.name}</span>
-                                {seen ? <WatchedMark className="size-6 bg-transparent shadow-none" /> : !aired && <span className="edge shrink-0">{formatDate(e.air_date) ?? 'Tarihi yok'}</span>}
+                                {seen ? <WatchedMark className="size-6" /> : !aired && <span className="edge shrink-0">{formatDate(e.air_date) ?? 'Tarihi yok'}</span>}
                             </>
                         )
-                        const cls = cn('flex min-h-12 items-center gap-3 px-2 -outline-offset-2', here ? 'bg-well' : aired && 'hover:bg-sheet')
+                        const cls = cn('flex min-h-12 items-center gap-3 px-2 -outline-offset-2', here ? 'bg-well' : aired && 'hover:bg-well')
                         return (
                             <li key={e.id} className="border-b border-line last:border-0">
                                 {aired ? <Link href={`/izle/dizi/${id}/${selected}/${e.episode_number}`} aria-current={here ? 'true' : undefined} className={cls}>{body}</Link> : <span className={cn(cls, 'text-ink-mute')}>{body}</span>}

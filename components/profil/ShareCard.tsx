@@ -46,7 +46,7 @@ export function ShareCard({ title, fileName, data, onClose }: { title: string; f
                 height={CARD.height}
                 role="img"
                 aria-label={`${data.heading}. ${data.stats.map((s) => `${s.value} ${s.label}`).join(', ')}`}
-                className="w-full rounded-frame border border-line"
+                className="w-full rounded-frame"
             />
         </Dialog>
     )

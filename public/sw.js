@@ -1,6 +1,6 @@
 /* CineTrack service worker: bağlantı yokken çevrimdışı sayfası ve bildirime tıklama.
    Zamanlama burada yapılmaz: tarayıcı boşta kalan işçiyi kapatır, setTimeout kaybolur (bkz. lib/notifications.ts). */
-const CACHE = 'cinetrack-v2';
+const CACHE = 'cinetrack-v3';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {

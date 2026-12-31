@@ -22,7 +22,7 @@ export function Controls({ sources, subtitles }: { sources: ReturnType<typeof us
                             disabled={off && !on}
                             title={off ? 'Bu kaynağa şu an ulaşılamıyor' : undefined}
                             onClick={() => sources.choose(i)}
-                            className={cn('min-h-10 rounded-control border px-3.5 text-sm font-semibold transition-colors disabled:opacity-45', on ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')}
+                            className={cn('min-h-11 rounded-control border px-3.5 text-sm font-semibold transition-colors disabled:opacity-45', on ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')}
                         >
                             {s.name}
                         </button>
@@ -33,7 +33,7 @@ export function Controls({ sources, subtitles }: { sources: ReturnType<typeof us
                 <label className="flex items-center gap-3">
                     <span className="text-sm font-semibold">Altyazı</span>
                     <select
-                        className="field h-10 w-auto max-w-[16rem] text-sm"
+                        className="field w-auto max-w-[16rem] text-sm"
                         value={subtitles.active ?? ''}
                         disabled={subtitles.searching || list.length === 0}
                         onChange={(e) => void subtitles.choose(e.target.value ? Number(e.target.value) : null)}

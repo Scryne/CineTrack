@@ -48,7 +48,7 @@ export function Row({ title, note, href, hrefLabel = 'Tümü', children }: {
                 </div>
                 <div className="-mb-2 flex shrink-0 items-center">
                     {href && (
-                        <Link href={href} className="inline-flex min-h-10 items-center gap-1 px-2 text-sm font-semibold text-ink-soft hover:text-ink">
+                        <Link href={href} className="inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-ink-soft hover:text-ink">
                             {hrefLabel} <ArrowRight size={16} aria-hidden />
                         </Link>
                     )}

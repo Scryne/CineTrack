@@ -2,69 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Işık açık (açık tema) ve ışık kapalı (koyu tema). */
-:root,
-[data-theme='light'] {
-  color-scheme: light;
-  --paper: 233 236 237;
-  --sheet: 247 248 248;
-  --well: 220 225 227;
-  --line: 198 205 208;
-  --ink: 20 24 27;
-  --ink-soft: 63 72 77;
-  --ink-mute: 86 96 102;
-  --mark: 196 42 23;
-  --on-mark: 255 255 255;
-  --warn: 122 74 0;
-}
-
-[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: 15 18 20;
-  --sheet: 24 28 31;
-  --well: 34 40 44;
-  --line: 46 54 59;
-  --ink: 236 239 240;
-  --ink-soft: 188 197 202;
-  --ink-mute: 147 158 165;
-  --mark: 255 106 82;
-  --on-mark: 15 18 20;
-  --warn: 240 180 94;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --paper: 15 18 20;
-    --sheet: 24 28 31;
-    --well: 34 40 44;
-    --line: 46 54 59;
-    --ink: 236 239 240;
-    --ink-soft: 188 197 202;
-    --ink-mute: 147 158 165;
-    --mark: 255 106 82;
-    --on-mark: 15 18 20;
-    --warn: 240 180 94;
-  }
-}
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    overscroll-behavior-y: none;
   }
   html:has(dialog[open]) {
     overflow: hidden;
   }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    overflow-x: clip;
+    @apply bg-paper font-sans font-medium text-ink antialiased;
     -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
   h3 {
-    font-stretch: 88%;
-    font-weight: 640;
+    font-weight: 650;
     text-wrap: balance;
   }
   button,
@@ -73,8 +28,17 @@
   [role='button'] {
     touch-action: manipulation;
   }
+  button,
+  summary,
+  [role='button'] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  p {
+    text-wrap: pretty;
+  }
   :focus-visible {
-    outline: 2px solid rgb(var(--ink));
+    outline: 2.5px solid rgb(var(--ink));
     outline-offset: 2px;
   }
   ::selection {
@@ -87,18 +51,16 @@
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
   .display {
-    font-size: clamp(1.75rem, 1.2rem + 2.1vw, 2.75rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.75rem, 1.05rem + 2.6vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
   }
   .edge {
     @apply text-edge font-medium tabular-nums text-ink-mute;
   }
-  .condensed {
-    font-stretch: 88%;
-  }
   .field {
-    @apply h-11 w-full rounded-control border border-line bg-sheet px-3 text-base text-ink placeholder:text-ink-mute;
+    @apply h-11 w-full rounded-control border border-line bg-sheet px-3.5 text-base text-ink placeholder:text-ink-mute;
   }
   select.field {
     @apply appearance-none pr-9;
@@ -107,7 +69,7 @@
     background-position: right 0.75rem center;
   }
   .choice {
-    @apply flex w-full flex-col items-start gap-0.5 rounded-control border border-line bg-paper px-4 py-3 text-left transition-colors hover:border-ink-mute;
+    @apply flex w-full flex-col items-start gap-0.5 rounded-control bg-well px-4 py-3 text-left transition-colors hover:bg-line;
   }
   .skeleton {
     @apply animate-pulse rounded-frame bg-well;
@@ -126,40 +88,28 @@
   }
 }
 
-/* Yağlı kalem: işaret elle çizilir gibi gelir. */
-.pencil path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: pencil 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+/* İzlendi işareti ve seçili sekme çizgisi yerinde belirir. */
+.isaret {
+  animation: isaret 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.pencil-line {
-  animation: pencil-line 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@keyframes pencil-line {
+@keyframes isaret {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes pencil {
-  from {
-    stroke-dashoffset: 1;
+    opacity: 0;
+    transform: scale(0.85);
   }
 }
 
 dialog {
-  animation: open 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: open 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 dialog::backdrop {
-  background: rgb(8 10 12 / 0.6);
+  background: rgb(6 10 40 / 0.62);
   animation: fade 180ms ease-out;
 }
 @keyframes open {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(8px) scale(0.98);
   }
 }
 @keyframes fade {
@@ -171,7 +121,7 @@ dialog::backdrop {
 /* Bildirim, telefonda alt menünün üstünde durur. */
 @media (max-width: 1023px) {
   .toaster {
-    bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+    bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
 
@@ -181,7 +131,7 @@ dialog::backdrop {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

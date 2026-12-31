@@ -71,7 +71,7 @@ export function PosterCard({ item, note, sizes = '(min-width: 1024px) 190px, (mi
                 <h3 className="mt-3 line-clamp-2 text-[0.9375rem] leading-snug [overflow-wrap:anywhere]">{item.title}</h3>
             </Link>
             <p className="edge mt-0.5 line-clamp-2 min-h-[1.35em]">{note ?? meta}</p>
-            <div className="flex h-10 items-center justify-between">
+            <div className="flex h-11 items-center justify-between">
                 <QuickActions item={item} />
                 {rating && <RatingMark value={rating} />}
             </div>

@@ -12,7 +12,7 @@ export function notify(message: string, undo?: () => Promise<unknown>) {
                 {undo && (
                     <button
                         type="button"
-                        className="-my-2 -mr-2 min-h-10 shrink-0 rounded-control px-2.5 font-semibold underline underline-offset-4"
+                        className="-my-2 -mr-2 min-h-11 shrink-0 rounded-control px-2.5 font-semibold underline underline-offset-4"
                         onClick={() => {
                             toast.dismiss(t.id)
                             undo().catch(() => notifyError('Geri alınamadı. Yeniden dene.'))

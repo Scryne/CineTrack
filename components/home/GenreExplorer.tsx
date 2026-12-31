@@ -40,7 +40,7 @@ export function GenreExplorer() {
                         type="button"
                         aria-pressed={g.key === genre}
                         onClick={() => setGenre(g.key === genre ? null : g.key)}
-                        className={cn('min-h-10 rounded-control border px-3.5 text-sm font-semibold transition-colors', g.key === genre ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')}
+                        className={cn('min-h-11 rounded-control border px-3.5 text-sm font-semibold transition-colors', g.key === genre ? 'border-ink bg-ink text-sheet' : 'border-line text-ink-soft hover:border-ink-mute hover:text-ink')}
                     >
                         {g.name}
                     </button>

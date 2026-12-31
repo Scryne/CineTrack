@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 export interface TabItem<T extends string> { value: T; label: string; count?: number }
 
-/** Sekmeler: ok tuşlarıyla gezilir, seçili olanın altında yağlı kalem çizgisi vardır. */
+/** Sekmeler: ok tuşlarıyla gezilir, seçili olanın altı dolar. */
 export function Tabs<T extends string>({ items, value, onChange, label, children }: {
     items: TabItem<T>[]
     value: T
@@ -49,7 +49,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, children
                         >
                             {t.label}
                             {t.count !== undefined && <span className="ml-1.5 font-medium tabular-nums text-ink-mute">{t.count.toLocaleString('tr-TR')}</span>}
-                            {active && <PencilLine />}
+                            {active && <ActiveLine />}
                         </button>
                     )
                 })}
@@ -61,11 +61,9 @@ export function Tabs<T extends string>({ items, value, onChange, label, children
     )
 }
 
-export function PencilLine() {
+export function ActiveLine() {
     return (
-        <svg aria-hidden viewBox="0 0 100 6" preserveAspectRatio="none" className="pencil-line absolute inset-x-0 bottom-0 h-1.5 w-full text-mark">
-            <path d="M1 3.6C18 2 34 4.6 52 3.2S84 2.4 99 3.4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        </svg>
+        <span aria-hidden className="isaret absolute inset-x-0 bottom-0 h-1 rounded-t-full bg-mark" />
     )
 }
 
@@ -85,7 +83,7 @@ export function Segmented<T extends string>({ items, value, onChange, label, cla
                 <label
                     key={o.value}
                     className={cn(
-                        'flex h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] px-3.5 text-sm font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink',
+                        'flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] px-3.5 text-sm font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink',
                         o.value === value ? 'bg-sheet text-ink shadow-print' : 'text-ink-soft hover:text-ink'
                     )}
                 >
@@ -108,7 +106,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
             onClick={() => onChange(!checked)}
             className="flex h-11 w-14 shrink-0 items-center justify-center disabled:opacity-50"
         >
-            <span className={cn('flex h-7 w-12 items-center rounded-full p-0.5 transition-colors', checked ? 'bg-ink' : 'bg-ink-mute/60')}>
+            <span className={cn('flex h-7 w-12 items-center rounded-full p-0.5 transition-colors', checked ? 'bg-mark' : 'bg-ink-mute/60')}>
                 <span className={cn('size-6 rounded-full bg-sheet transition-transform', checked && 'translate-x-5')} />
             </span>
         </button>

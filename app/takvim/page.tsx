@@ -5,9 +5,9 @@ import { BellRing, ChevronLeft, ChevronRight, Compass } from 'lucide-react'
 import type { MediaRef } from '@/types'
 import { addDays, dayKey, daysFromToday, formatDate, formatFull, formatMonth, formatWeekday, monthGrid, parseDay, relativeDay, startOfDay, startOfWeek } from '@/lib/dates'
 import { diary, episodesLabel, findRef, mediaKey, type Library } from '@/lib/library'
-import { groupByDay, releaseLabel, releasesBetween, type Release } from '@/lib/schedule'
+import { groupByDay, loadUpcomingFilms, releaseLabel, releasesBetween, type Release } from '@/lib/schedule'
 import { episodeName } from '@/lib/progress'
-import { getAiringToday, getUpcomingMovies } from '@/lib/tmdb'
+import { getAiringToday } from '@/lib/tmdb'
 import { mediaHref, toCard } from '@/lib/cards'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
@@ -24,6 +24,9 @@ import { EmptyState, ErrorState, PageLoading, PartialNotice, PosterSkeletons } f
 import { PageHead } from '@/components/ui/PageHead'
 import { Row, RowItem } from '@/components/ui/Row'
 import { Tabs } from '@/components/ui/Tabs'
+
+/** Türkiye vizyonu duyurulmamış filmin tarihi başka ülkenindir; bu gizlenmez. */
+const MAIN_DATE = 'ana tarih, Türkiye tarihi belli değil'
 
 const VIEWS = ['hafta', 'ay', 'yakinda'] as const
 
@@ -87,9 +90,9 @@ function ReleaseRow({ lib, release: r, date }: { lib: Library; release: Release;
             <span className="min-w-0">
                 <span className="line-clamp-1 font-semibold group-hover:underline group-hover:underline-offset-4">{r.title}</span>
                 <span className="line-clamp-1 text-[0.9375rem] text-ink-soft">
-                    <span className="tabular-nums">{releaseLabel(r)}</span>{` ${episodeName(r.episodeTitle)}`}
+                    {r.type === 'film' ? 'Film' : <><span className="font-semibold tabular-nums">{r.seasonNumber}. sezon {r.episodeNumber}. bölüm</span>{` ${episodeName(r.episodeTitle)}`}</>}
                 </span>
-                {date && <span className="edge">{date}</span>}
+                {(date || r.local === false) && <span className="edge">{[date, r.local === false && MAIN_DATE].filter(Boolean).join(' · ')}</span>}
             </span>
         </Link>
     )
@@ -102,20 +105,20 @@ function Week({ lib, releases }: { lib: Library; releases: Release[] }) {
     const airing = useAsync('bugun-yayinda', getAiringToday)
     return (
         <div className="flex flex-col gap-14">
-            <ol className="border-b border-line">
+            <ol className="hafta">
                 {days.map((d) => {
                     const rows = byDay.get(dayKey(d)) ?? []
                     const offset = daysFromToday(d)
                     return (
-                        <li key={dayKey(d)} className={cn('relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 border-t border-line py-3 first:border-t-0 sm:grid-cols-[11rem_minmax(0,1fr)]', offset === 0 && 'before:absolute before:inset-y-0 before:-left-3 before:w-0.5 before:bg-mark')}>
-                            <h2 className="pt-1 text-base">
-                                <span className={cn('block', offset === 0 ? 'text-mark' : offset < 0 && 'text-ink-mute')}>{offset === 0 ? 'Bugün' : formatWeekday(d)}</span>
-                                <span className="edge">{formatDate(dayKey(d))?.replace(/ \d{4}$/, '')}</span>
+                        <li key={dayKey(d)} aria-current={offset === 0 ? 'date' : undefined} className={cn('gun', rows.length > 0 && 'gun-dolu', offset < 0 && 'gun-gecti')}>
+                            <h2 className="gun-ad">
+                                <span className="block">{offset === 0 ? 'Bugün' : formatWeekday(d)}</span>
+                                <span className="block text-sm font-medium">{formatDate(dayKey(d))?.replace(/ \d{4}$/, '')}</span>
                             </h2>
                             {rows.length ? (
-                                <ul className="grid gap-x-6 gap-y-1 md:grid-cols-2">{rows.map((r) => <li key={`${r.type}${r.id}${releaseLabel(r)}`}><ReleaseRow lib={lib} release={r} /></li>)}</ul>
+                                <ul className="gun-ic">{rows.map((r) => <li key={`${r.type}${r.id}${releaseLabel(r)}`}><ReleaseRow lib={lib} release={r} /></li>)}</ul>
                             ) : (
-                                <p className="pt-1 text-ink-mute">Yayın yok</p>
+                                <p className="gun-ic text-sm">Yayın yok</p>
                             )}
                         </li>
                     )
@@ -152,7 +155,7 @@ function Month({ lib, releases, series }: { lib: Library; releases: Release[]; s
             const ref = detail ? { id: d.id, type: 'dizi' as const, title: detail.name, posterPath: detail.poster_path } : findRef(lib, d.type, d.id)
             if (ref) add(d.day, { ...ref, label: `${d.type === 'film' ? 'Film' : episodesLabel(d.episodes)}, izledin`, watched: true })
         }
-        for (const r of releases) if (!isSeen(lib, r)) add(r.day, { id: r.id, type: r.type, title: r.title, posterPath: r.posterPath, label: `${releaseLabel(r)} ${episodeName(r.episodeTitle)}`.trimEnd(), watched: false })
+        for (const r of releases) if (!isSeen(lib, r)) add(r.day, { id: r.id, type: r.type, title: r.title, posterPath: r.posterPath, label: `${releaseLabel(r)} ${episodeName(r.episodeTitle)}`.trimEnd() + (r.local === false ? `, ${MAIN_DATE}` : ''), watched: false })
         return map
     }, [lib, releases, series])
 
@@ -177,22 +180,22 @@ function Month({ lib, releases, series }: { lib: Library; releases: Release[]; s
                 <div aria-hidden className="edge grid grid-cols-7 pb-2 text-center">
                     {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((d) => <span key={d}>{d}</span>)}
                 </div>
-                <ol className="grid grid-cols-7 border-l border-t border-line">
+                <ol className="grid grid-cols-7 gap-1 sm:gap-1.5">
                     {monthGrid(cursor.year, cursor.month).map((d) => {
                         const key = dayKey(d)
                         const rows = entries.get(key) ?? []
                         const outside = d.getMonth() !== cursor.month
                         const today = daysFromToday(d) === 0
                         return (
-                            <li key={key} className="border-b border-r border-line">
+                            <li key={key}>
                                 <button
                                     type="button"
                                     aria-pressed={key === selected}
                                     aria-label={`${formatFull(d)}${rows.length ? `, ${rows.length} kayıt` : ''}`}
                                     onClick={() => setPicked(key)}
-                                    className={cn('flex min-h-16 w-full flex-col items-start gap-1.5 p-1.5 text-left -outline-offset-2 transition-colors hover:bg-well sm:min-h-24 sm:p-2', key === selected && 'bg-well', outside && 'opacity-45')}
+                                    className={cn('ay-gun', rows.some((r) => r.watched) && 'ay-gun-izlendi', rows.some((r) => !r.watched) && 'ay-gun-yayin', outside && 'opacity-50')}
                                 >
-                                    <span className={cn('text-sm font-semibold tabular-nums', today ? 'text-mark underline decoration-2 underline-offset-4' : rows.length ? 'text-ink' : 'text-ink-mute')}>{d.getDate()}</span>
+                                    <span className={cn('text-sm font-semibold tabular-nums', today ? 'rounded-md bg-ink px-1.5 text-sheet' : rows.length ? 'text-ink' : 'text-ink-mute')}>{d.getDate()}</span>
                                     {rows.length > 0 && (
                                         <span className="flex max-w-full gap-1">
                                             {rows.slice(0, 2).map((r, i) => (
@@ -208,11 +211,15 @@ function Month({ lib, releases, series }: { lib: Library; releases: Release[]; s
                         )
                     })}
                 </ol>
+                <p className="edge mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                    <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-[3px] bg-mark" />İzlediğin gün</span>
+                    <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-[3px] border-[1.5px] border-dashed border-ink-mute" />Yeni yayın var</span>
+                </p>
             </div>
-            <section aria-live="polite" aria-label="Seçili gün">
+            <section aria-live="polite" aria-label="Seçili gün" className="self-start rounded-panel bg-sheet p-5 shadow-print">
                 <h2 className="text-title">{selected ? formatFull(parseDay(selected)!) : 'Bir gün seç'}</h2>
                 {chosen.length ? (
-                    <ul className="mt-3 divide-y divide-line border-y border-line">
+                    <ul className="mt-3 divide-y divide-line">
                         {chosen.map((e) => (
                             <li key={`${e.type}${e.id}${e.label}`}>
                                 <Link href={mediaHref(e)} className="group flex items-center gap-4 py-3">
@@ -250,8 +257,8 @@ function Upcoming({ lib, releases }: { lib: Library; releases: Release[] }) {
         }
         return [...map.values()]
     }, [releases, today, lib])
-    const films = useAsync('vizyon', getUpcomingMovies)
-    const upcoming = films.data?.filter((f) => f.release_date > today).sort((a, b) => (a.release_date < b.release_date ? -1 : 1))
+    const films = useAsync('vizyon', () => loadUpcomingFilms())
+    const upcoming = films.data
     return (
         <div className="flex flex-col gap-14">
             {mine.length ? (
@@ -270,10 +277,10 @@ function Upcoming({ lib, releases }: { lib: Library; releases: Release[] }) {
             {films.error ? (
                 <ErrorState error={films.error} onRetry={films.reload} />
             ) : (
-                <Row title="Vizyona girecek filmler" note="Listene eklersen çıkış günü takvimine düşer">
+                <Row title="Vizyona girecek filmler" note="Gün, Türkiye vizyon tarihidir; belli değilse filmin ana tarihi yazılır ve belirtilir">
                     {upcoming ? (
                         upcoming.map((f) => (
-                            <RowItem key={f.id}><PosterCard item={toCard(f, 'film')} note={formatDate(f.release_date) ?? undefined} sizes="170px" /></RowItem>
+                            <RowItem key={f.id}><PosterCard item={toCard(f, 'film')} note={`${formatDate(f.day)}${f.local ? '' : `, ${MAIN_DATE}`}`} sizes="170px" /></RowItem>
                         ))
                     ) : (
                         <li className="flex gap-4"><PosterSkeletons count={7} className="w-[8.5rem] sm:w-[10rem]" /></li>

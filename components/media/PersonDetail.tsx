@@ -4,6 +4,9 @@ import { ageAt, formatDate, parseDay, yearOf } from '@/lib/dates'
 import { getPersonDetail, type TMDBPersonCredit } from '@/lib/tmdb'
 import type { CardItem } from '@/lib/cards'
 import { useAsync } from '@/hooks/useAsync'
+import { mediaKey, type Library } from '@/lib/library'
+import { useLibrary } from '@/hooks/useLibrary'
+import { Sky } from '@/components/city/Sky'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
@@ -31,6 +34,11 @@ function credits(cast: TMDBPersonCredit[], media: 'movie' | 'tv') {
     return [...byId.values()].sort((a, b) => b.votes - a.votes)
 }
 
+const isTracked = (lib: Library, c: CardItem) => {
+    const key = mediaKey(c.type, c.id)
+    return lib.watchedAt.has(key) || lib.inList.has(key) || (c.type === 'dizi' && lib.episodesBySeries.has(c.id))
+}
+
 export function PersonDetail({ id }: { id: string }) {
     const { data: person, error, reload } = useAsync(`kisi:${id}`, () => getPersonDetail(id))
     const [tab, setTab] = useState<'film' | 'dizi' | null>(null)
@@ -40,6 +48,8 @@ export function PersonDetail({ id }: { id: string }) {
         const cast = person?.combined_credits?.cast ?? []
         return { film: credits(cast, 'movie'), dizi: credits(cast, 'tv') }
     }, [person])
+    const { data: lib } = useLibrary()
+    const mine = lib ? [...lists.film, ...lists.dizi].filter((c) => isTracked(lib, c)).length : 0
     if (!person) return <DetailFallback error={error} onRetry={reload} />
 
     const active = tab ?? (lists.film.length || !lists.dizi.length ? 'film' : 'dizi')
@@ -48,20 +58,24 @@ export function PersonDetail({ id }: { id: string }) {
     const age = ageAt(person.birthday, death ?? new Date())
     const long = person.biography.length > 420
     return (
-        <div className="page py-8 sm:py-12">
+        <>
+        <div className="kunye">
+            <Sky />
+            <div className="page">
             <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-rows-[auto_1fr] sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12">
-                <Poster path={person.profile_path} title={person.name} sizes="(min-width: 640px) 256px, 120px" priority className="self-start sm:row-span-2" />
+                <Poster path={person.profile_path} title={person.name} sizes="(min-width: 640px) 256px, 120px" priority className="kemer self-start shadow-window sm:row-span-2" />
                 <div className="min-w-0 self-end sm:self-start">
                     <h1 className="display [overflow-wrap:anywhere]">{person.name}</h1>
-                    <p className="mt-2 text-ink-soft">
+                    <p className="mt-2">
                         {[DEPARTMENT[person.known_for_department] ?? 'Sinema çalışanı', age !== null && (death ? `${age} yaşında öldü` : `${age} yaşında`)].filter(Boolean).join(' · ')}
                     </p>
+                    {mine > 0 && <p className="mt-2 font-bold text-[color:var(--sky-mark)]">Arşivinde {mine} yapımı var</p>}
                 </div>
                 <div className="col-span-2 sm:col-span-1 sm:-mt-2">
                     <div className="max-w-md">
                         <Facts rows={[['Doğum', formatDate(person.birthday)], ['Ölüm', formatDate(person.deathday)], ['Doğum yeri', person.place_of_birth]]} />
                     </div>
-                    <p className={cn('mt-5 max-w-prose whitespace-pre-line text-ink-soft', long && !open && 'line-clamp-5')}>{person.biography || 'Bu kişi için biyografi yazılmamış.'}</p>
+                    <p className={cn('mt-5 max-w-prose whitespace-pre-line', long && !open && 'line-clamp-5')}>{person.biography || 'Bu kişi için biyografi yazılmamış.'}</p>
                     {long && (
                         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 font-semibold underline underline-offset-4">
                             {open ? 'Biyografiyi kısalt' : 'Biyografinin tamamı'}
@@ -69,7 +83,9 @@ export function PersonDetail({ id }: { id: string }) {
                     )}
                 </div>
             </div>
-            <div className="mt-12">
+            </div>
+        </div>
+            <div className="page mt-8">
                 <Tabs
                     label="Yapımlar"
                     items={[{ value: 'film', label: 'Filmler', count: lists.film.length }, { value: 'dizi', label: 'Diziler', count: lists.dizi.length }]}
@@ -92,6 +108,6 @@ export function PersonDetail({ id }: { id: string }) {
                     </div>
                 </Tabs>
             </div>
-        </div>
+        </>
     )
 }
