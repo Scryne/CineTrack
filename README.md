@@ -31,7 +31,7 @@ kendi Supabase projen gerekir.
 ## Teknoloji
 
 Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 3, Lucide, react-hot-toast, Vitest. Veri: TMDB; isteğe
-bağlı OMDb, OpenSubtitles ve Supabase. Yazı tipi Archivo (değişken). Tasarım dili: [DESIGN.md](DESIGN.md).
+bağlı OMDb, OpenSubtitles ve Supabase. Yazı tipi Archivo (değişken).
 
 ## Kurulum
 

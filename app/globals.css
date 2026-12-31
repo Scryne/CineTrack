@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Değerlerin kaynağı DESIGN.md. Işık açık (açık tema) ve ışık kapalı (koyu tema). */
+/* Işık açık (açık tema) ve ışık kapalı (koyu tema). */
 :root,
 [data-theme='light'] {
   color-scheme: light;

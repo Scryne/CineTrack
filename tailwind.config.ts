@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss'
 
-// Değerler app/globals.css'teki değişkenlerden gelir; kaynak DESIGN.md.
+// Değerler app/globals.css'teki değişkenlerden gelir.
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
 
 const config: Config = {

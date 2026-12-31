@@ -8,7 +8,7 @@
 ## 2026-12-30 ölçümü
 
 - **Kod:** Next 16.5.3; `tsc` 0, `eslint` 0/0, vitest 84/84, `next build` geçti, `npm audit` 0.
-- **Arayüz baştan yazıldı** ("Işık masası", `DESIGN.md`): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
+- **Arayüz baştan yazıldı** ("Işık masası"; 2026-12-31'de yön reddedildi, `docs/tasarim-2026-12-31/` altında yenisi seçiliyor): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
   Gezi 21 rota × 4 genişlik × 2 tema = 168 kare, boş arşiv 80 kare: taşma, konsol ve istek hatası 0.
 - **Uçtan uca:** 129 kontrol geçti (listeler, işaret ve geri alma, yedek, bozuk dosya, takvim, bildirim, oynatıcı).
 - **Veri:** eski kayıt biçimi kayıpsız açılıyor (test); bozuk depo kenara alınıyor, yedek geri yüklenebiliyor.
@@ -117,7 +117,7 @@ Bitiş çizgisi ScryneOS `🎯 100-Command-Center/Yayina-Hazir-Karnesi.md`; bund
 - **Veri modu:** `NEXT_PUBLIC_DATA_MODE=local` (varsayılan: Supabase anahtarı yoksa local). Yerel istemci
   (`lib/localClient.ts`) `db.ts`'in kullandığı Supabase sorgu alt kümesini tarayıcı deposunda çalıştırır; `db.ts`
   iki modda aynı. Profilde yedek indirme ve iki adımlı silme.
-- **Kimlik:** `DESIGN.md` (kod kanıtından; lint 0 hata). Arayüz metni Türkçe karakterli.
+- **Kimlik:** eski `DESIGN.md` 2026-12-31'de silindi; yenisi yön kilitlenince yazılacak. Arayüz metni Türkçe karakterli.
 
 ## Kapalı / yok (bilerek)
 
@@ -131,5 +131,5 @@ Bitiş çizgisi ScryneOS `🎯 100-Command-Center/Yayina-Hazir-Karnesi.md`; bund
 - `/api/tmdb` doğrudan TMDB'ye erişemezse genel bir vekile (`api.codetabs.com`) düşüyor; bu durumda istek ve TMDB
   anahtarı üçüncü tarafa gider. Bazı TR ağlarında TMDB engeli için konmuş; kendi vekili ya da yalnız doğrudan erişim
   daha doğru olur.
-- 2026-11-03: 79 tanımsız Tailwind sınıfı (276 kullanım: hata sayfaları, takvim pencereleri, oyuncu sayfası) token'lara bağlandı; oyuncu sayfasındaki iç içe bağlantı ayrıldı. `DESIGN.md` oynatıcı kararıyla uyumlu.
+- 2026-11-03: 79 tanımsız Tailwind sınıfı (276 kullanım: hata sayfaları, takvim pencereleri, oyuncu sayfası) token'lara bağlandı; oyuncu sayfasındaki iç içe bağlantı ayrıldı. O günkü tasarım belgesinin oynatıcı kararıyla uyumlu.
 - Yerel modda veriler yalnız o tarayıcıdadır; tarayıcı verisi temizlenirse kaybolur (profilde yedek var).

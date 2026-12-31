@@ -6,7 +6,7 @@ import { ClientSetup } from '@/components/layout/ClientSetup'
 import { Shell } from '@/components/layout/Shell'
 import { THEME_SCRIPT } from '@/components/layout/theme'
 
-// Yazı tipi derlemede indirilip uygulamayla sunulur. Genişlik ekseni başlıkları daraltmak için (DESIGN.md).
+// Yazı tipi derlemede indirilip uygulamayla sunulur. Genişlik ekseni başlıkları daraltmak için.
 const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
