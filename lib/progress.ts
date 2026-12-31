@@ -161,5 +161,8 @@ export function neighbours(
 }
 
 /** TMDB adı olmayan bölüme "153. Bölüm" yazıyor; S22 B153'ün yanında tekrar olmasın. */
-export const episodeName = (name: string | undefined) =>
-    name && !/^(\d+\.\s*bölüm|bölüm\s*\d+|episode\s*\d+)$/i.test(name.trim()) ? name : ''
+export const episodeName = (name: string | undefined) => {
+    // "3. Bölüm: Adı" yazan kaynakta numara zaten yanında durur, yinelenmez.
+    const own = name?.trim().replace(/^(\d+\.\s*bölüm|bölüm\s*\d+|episode\s*\d+)\s*[:–-]\s*(?=\S)/i, '') ?? ''
+    return /^(\d+\.\s*bölüm|bölüm\s*\d+|episode\s*\d+)\s*[:–-]?$/i.test(own) ? '' : own
+}

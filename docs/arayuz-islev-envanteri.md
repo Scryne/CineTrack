@@ -216,3 +216,44 @@ F1, F2, F4–F10 aynen; ayrıca:
 `app/globals.css`, `tailwind.config.ts`, `app/layout.tsx` (yazı tipi, `themeColor`), `components/layout/Logo.tsx`,
 `components/layout/theme.ts`, `components/media/Marks.tsx`, konfeti renkleri (`UpNext.tsx`), `lib/shareCard.ts`,
 `public/manifest.json`, `public/offline.html`, `public/icons/*`, `public/favicon.ico`, `public/og.png`, `public/banner.png`.
+
+## Eski işlev → yeni yeri (Şehir arayüzü, 2026-12-31)
+
+Her satır gerçek tarayıcıda çalıştırıldı: **Y** yerel mod, **S** Supabase modu (yerel sahte sunucuyla; gerçek proje yok).
+`kod` işaretli satır yalnız kod okunarak ya da birim testle doğrulandı.
+
+| No | Yeni yeri | Doğrulama |
+| --- | --- | --- |
+| K1, K2 | Üst çubuk; etkin sayfa dolu düğme | Y S |
+| K3 | Alt menü ve menü penceresi | Y S |
+| K4 | Üst çubukta gündüz/gece düğmesi, menüde Gündüz / Gece / Sistem | Y |
+| K5, K6 | Üst çubuktaki arama alanı, `/`, `Ctrl K` | Y S |
+| K7, K8 | İlk sekme durağı, sağ altta düğme, sayfa altı | Y |
+| K9, K11 | Bildirim ve "Geri al"; başka sekmedeki kayıt canlı gelir | Y S |
+| K10, K12 | Değişmedi | kod |
+| B1–B5 | Gökyüzü sahnesi: durum cümlesi, seçili dizi paneli, sokak | Y S |
+| B6–B13 | Yarım kalan filmler, son ay ve gelecek ay, haftanın beş filmi, tür gezgini; boş arşivde haftanın dizilerinden sokak | Y S |
+| D1–D3 | Başlık, sekmeler, sıralama; ek olarak Şehir / Liste ve Uzak / Orta / Yakın | Y S |
+| D4–D6 | Şehirde seçili dizi paneli, listede eski satırların tamamı | Y S |
+| D7 | 40 dizi sınırı kalktı; 64 dizi mahallelere bölünür, gelmeyen dizi yine söylenir | Y S |
+| D8 | Boş durum paneli | Y |
+| T1–T8 | Yedi pencereli hafta, pencere pencere ay, yakında; Türkiye tarihi olmayan filmde "ana tarih" notu | Y S |
+| H1 | Takvimde pencere, profilde panel; aynı kayıt | Y S |
+| C1–C8 | Aynı sayfa, ufuk başlığıyla | Y S |
+| E1–E6 | Aynı sayfa, ufuk başlığıyla | Y S |
+| O1–O5 | Aynı sayfa; rastgele öneri ve arkadaş listesi panelde | Y S |
+| F1–F10 | Açık hava sineması: perde, koltuklarla puan, vitrinlerde konu ve sağlayıcılar, kemerli oyuncular | Y S |
+| S1–S7 | Dizinin binası: katlar, pencereler, seçili bölüm paneli; altında vitrinler | Y S |
+| Z1–Z5 | Gök bandı ve bölüm panelleri; "Sezonu tamamla / sıfırla" yerine "Sezonu izledim / izlemedim"; izlenmemiş sahne kapalı, anahtarla açılır | Y S |
+| P1–P3 | Kemerli portre, gök bandı; ek olarak "Arşivinde N yapımı var" | Y S |
+| G1–G3 | Gün gün paneller | Y S |
+| R1–R7 | Ufukta ad ve simge, sayılar, on iki binalı yıl, türler, yıl özeti, paylaşım kartında kullanıcının kendi sokağı | Y S |
+| R8 | Değişmedi (tarayıcı izin verince görünür) | kod |
+| R9, R11 | Verilerin bölümü, bozuk depo uyarısı | Y |
+| R10 | Çıkış yap | S |
+| I1, I6–I9 | Oynatıcı hep gece renklerinde; bölüm adları açık yazılır | Y S |
+| I2–I5 | Değişmedi; dış kaynağa bağlı | kod |
+| A1 | Giriş, kayıt, şifre sıfırlama, hata iletileri; sağda şehir | S |
+| A2 | Yönlendirmeler | Y S |
+| X1–X7 | Aynı katman; 404 ve hata sayfaları gök sahnesinde | Y S |
+| X8–X10 | Yeni simgeler, manifest, çevrimdışı sayfası, `og.png`; azaltılmış hareket | Y |

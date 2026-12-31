@@ -139,6 +139,10 @@ Mimari köşeler keskin, dokunulan öğeler yuvarlaktır. Afiş `frame`, düğme
 - Birden çok bölümü değiştiren eylem tarih sorar ya da onay ister, sonrasında "Geri al" sunar.
 - Sokak bir listedir: tek sekme durağı, ok tuşlarıyla gezilir, her bina adını ve ilerlemesini sözle söyler.
 - İzlenmemiş bölümün sahnesi gösterilmez; adı, numarası ve tarihi okunur.
+- Dizi sayfasının alt yarısı binanın giriş katıdır: konu, sağlayıcılar ve bilgiler tenteli vitrinlerde, oyuncular kemerli portrelerde durur.
+- Takvimde hafta yedi pencereli tek cephedir, ayda her gün bir penceredir. Yıl grafiği on iki binadır; binanın boyu değerdir, sayısı üstünde yazar.
+- Paylaşım kartı, giriş, 404, hata ve çevrimdışı sayfaları aynı gök ve sokağı kullanır. Veriden bağımsız olanlarda bina değil yalnız tepe ve lamba vardır.
+- Oynatıcı temadan bağımsız olarak hep gecedir.
 - Film sayfasının imzası açık hava sinemasıdır: sahne perdede durur, izlenen filmin perde ampulleri yanar.
 
 ## Do's and Don'ts
@@ -146,4 +150,6 @@ Mimari köşeler keskin, dokunulan öğeler yuvarlaktır. Afiş `frame`, düğme
 - Yalnız gerçek dizi bina olur. Boşluk doldurmak için bina çizilmez; tepe, bulut, ağaç ve lamba çizilebilir.
 - Pencere yanması ürünün tek gösterişli hareketidir: 700 ms altında, araya girilebilir, azaltılmış harekette doğrudan son hâl.
 - Sahne görselinin üstüne renkli örtü konmaz.
+- Kuş ve yıldız metnin üstüne binmez; başlıkların arkası temiz gökyüzüdür.
+- İşlem sürerken düğme `disabled` değil `aria-disabled` olur; klavye odağı yerinde kalır.
 - Glow tek başına tıklanabilirlik anlatmaz.

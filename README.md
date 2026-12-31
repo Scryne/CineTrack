@@ -14,10 +14,13 @@ kendi Supabase projen gerekir.
 
 ## Özellikler
 
-- **Bugün:** son otuz günde izlediklerin ve gelecek otuz günde çıkacaklar tek zaman şeridinde; altında sıradaki bölümler.
-  Tek dokunuşla "İzledim", altı saniye içinde "Geri al".
-- **Dizilerim:** devam eden, başlanmamış ve biten diziler; her bölüm sezon şeridinde bir kare. Yayınlanmamış bölüm
-  izlendi sayılmaz.
+Arşiv bir şehir olarak çizilir: her bina bir dizi, her kat bir sezon, her pencere bir bölüm; izlenen filmler gökte birikir.
+Bir bölümü işaretlediğinde penceresi yanar. Gece ve gündüz ayrı çizilmiştir.
+
+- **Bugün:** sıradaki bölümün, dizilerinin sokağı, son otuz gün ve gelecek otuz gün. Tek dokunuşla "İzledim", altı saniye
+  içinde "Geri al".
+- **Dizilerim:** devam eden, başlanmamış ve biten diziler; şehir (üç uzaklıkta) ya da liste görünümü.
+  Yayınlanmamış bölüm izlendi sayılmaz; toplu işaretlemede izleme tarihini sen seçersin.
 - **Takvim:** takip ettiğin dizilerin gerçek bölüm tarihleri ve listendeki filmlerin çıkışları; hafta, ay, yakında.
 - **Koleksiyon:** izleme listesi, izlenenler, özel listeler, etiketler, arama ve sıralama.
 - **Keşfet ve Öneriler:** tür, yıl, puan, süre ve dile göre süzme; süzgeç adreste durur. Öneriler verdiğin puanlardan çıkar.
@@ -26,12 +29,12 @@ kendi Supabase projen gerekir.
 - **Oynatıcı:** dört gömme kaynak (`lib/sources.ts`) ve OpenSubtitles altyazıları. Kaynaklar üçüncü taraflara aittir;
   çalışıp çalışmadıkları onlara bağlıdır.
 - **Hatırlatıcı:** o gün çıkanları adıyla söyler. Uygulama açıkken saatinde, kapalıysa o gün ilk açılışta gelir.
-- Açık ve koyu tema, klavye (`/` ya da `Ctrl K` arama, `F` tam ekran), PWA kurulumu, çevrimdışı sayfası.
+- Gündüz, gece ve sistem teması, klavye (`/` ya da `Ctrl K` arama, `F` tam ekran), PWA kurulumu, çevrimdışı sayfası.
 
 ## Teknoloji
 
 Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 3, Lucide, react-hot-toast, Vitest. Veri: TMDB; isteğe
-bağlı OMDb, OpenSubtitles ve Supabase. Yazı tipi Archivo (değişken).
+bağlı OMDb, OpenSubtitles ve Supabase. Yazı tipi Urbanist (değişken); bina çizimleri `lib/city.ts`.
 
 ## Kurulum
 
@@ -88,10 +91,10 @@ Aynı adımlar her push ve PR'da GitHub Actions'ta çalışır (`.github/workflo
 
 ```
 app/          Rotalar; app/api altında TMDB, OMDb ve altyazı vekilleri
-components/   ui (temel), layout, media, series, home, kesif, takvim, profil, player
+components/   ui (temel), layout, city (şehir çizimi), media, series, home, kesif, takvim, profil, player
 hooks/        useLibrary (arşiv), useTracked (takip edilen diziler), useAsync, useQuery, useStats
 lib/          db.ts (veri erişimi), localClient.ts (yerel depo), actions.ts (bütün yazmalar, geri alma),
-              progress / schedule / stats (hesap), tmdb.ts, sources.ts, backup.ts
+              progress / schedule / stats (hesap), city.ts (binanın planı), tmdb.ts, sources.ts, backup.ts
 tests/        Vitest
 proxy.ts      Supabase modunda korumalı rotalar
 ```

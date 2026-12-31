@@ -8,7 +8,7 @@
 ## 2026-12-30 ölçümü
 
 - **Kod:** Next 16.5.3; `tsc` 0, `eslint` 0/0, vitest 84/84, `next build` geçti, `npm audit` 0.
-- **Arayüz baştan yazıldı** ("Işık masası"; 2026-12-31'de yön reddedildi, `docs/tasarim-2026-12-31/` altında yenisi seçiliyor): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
+- **Arayüz baştan yazıldı** ("Işık masası"; yön reddedildi, 2026-12-31'de yerini Şehir aldı): açık/koyu tema, zaman şeridi, sıradaki bölüm, sezon şeridi.
   Gezi 21 rota × 4 genişlik × 2 tema = 168 kare, boş arşiv 80 kare: taşma, konsol ve istek hatası 0.
 - **Uçtan uca:** 129 kontrol geçti (listeler, işaret ve geri alma, yedek, bozuk dosya, takvim, bildirim, oynatıcı).
 - **Veri:** eski kayıt biçimi kayıpsız açılıyor (test); bozuk depo kenara alınıyor, yedek geri yüklenebiliyor.

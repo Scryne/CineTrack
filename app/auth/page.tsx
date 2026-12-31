@@ -3,14 +3,11 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase'
 import { describeAuthError } from '@/lib/errors'
-import { getTrendingMovies } from '@/lib/tmdb'
-import { useAsync } from '@/hooks/useAsync'
 import { Logo } from '@/components/layout/Logo'
 import { Building } from '@/components/city/Building'
 import { Sky } from '@/components/city/Sky'
 import { useStarterCity } from '@/hooks/useStarterCity'
 import { nextWindow, planBuilding } from '@/lib/city'
-import { Poster } from '@/components/media/Poster'
 import { Button } from '@/components/ui/Button'
 
 /** Yalnız Supabase modunda görünür; yerel modda proxy.ts ana sayfaya yönlendirir. */
@@ -20,7 +17,6 @@ export default function AuthPage() {
     const [form, setForm] = useState({ username: '', email: '', password: '' })
     const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
     const [busy, setBusy] = useState<'form' | 'reset' | 'google' | null>(null)
-    const { data: films } = useAsync('giris-afis', getTrendingMovies)
     const city = useStarterCity(true)
     const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value })
 
@@ -89,11 +85,10 @@ export default function AuthPage() {
             </div>
             <div aria-hidden className="giris-sahne">
                 <Sky />
-                <div className="mx-auto grid w-full max-w-2xl grid-cols-6 gap-3 p-10">{films?.slice(0, 12).map((f) => <Poster key={f.id} path={f.poster_path} title={f.title} sizes="110px" />)}</div>
                 <div className="sokak mt-auto">
                     <ul>
                         {city.map((s) => {
-                            const plan = planBuilding(s.id, s.progress.seasons, 260)
+                            const plan = planBuilding(s.id, s.progress.seasons, 400)
                             const next = nextWindow(s.progress)
                             return <li key={s.id} className="shrink-0 pb-[4.25rem]"><Building id={s.id} plan={plan} next={next && plan.at(next.season, next.index)} /></li>
                         })}

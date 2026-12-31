@@ -50,7 +50,7 @@ export function NextPanel({ item, lib }: { item: TrackedSeries; lib: Library }) 
                 <div className="panel-eylem">
                     {episode || loading ? (
                         <>
-                            <Button variant="primary" icon={Check} busy={busy} disabled={!episode || loading} onClick={mark}>İzledim</Button>
+                            <Button variant="primary" icon={Check} busy={busy || loading} disabled={!episode} onClick={mark}>İzledim</Button>
                             {episode && <ButtonLink icon={Play} href={`/izle/dizi/${id}/${episode.season_number}/${episode.episode_number}`}>İzle</ButtonLink>}
                         </>
                     ) : (

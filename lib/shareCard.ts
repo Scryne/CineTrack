@@ -112,7 +112,10 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
         const [a, b] = [Math.sin(i * 127.1 + 11) * 43758.5453, Math.sin(i * 311.7 + 23) * 24634.6345]
         ctx.globalAlpha = 0.25 + ((a * 7) % 1 + 1) % 1 * 0.5
         ctx.beginPath()
-        ctx.arc(((a % 1) + 1) % 1 * CARD.width, (((b % 1) + 1) % 1) ** 1.2 * 940, 1.2 + (i % 5) * 0.35, 0, 7)
+        const [sx, sy] = [(((a % 1) + 1) % 1) * CARD.width, (((b % 1) + 1) % 1) ** 1.2 * 940]
+        // Yazının arkası temiz kalır.
+        if (sx < 860 && sy > 60 && sy < 600) continue
+        ctx.arc(sx, sy, 1.2 + (i % 5) * 0.35, 0, 7)
         ctx.fill()
     }
     ctx.globalAlpha = 1

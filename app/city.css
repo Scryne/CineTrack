@@ -448,7 +448,7 @@
 .lamba::after { content: ''; display: var(--night); position: absolute; right: -1.750rem; top: 0.75rem; width: 7rem; height: 8.25rem; background: linear-gradient(180deg, rgb(255 217 138 / 0.45), transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%) }
 .giris-sahne { position: relative; isolation: isolate; display: none; flex-direction: column; overflow: hidden }
 .giris-sahne > .gok { z-index: -1 }
-.giris-sahne .gok-isik, .giris-sahne .bulut { display: none }
+.giris-sahne .gok-isik { right: 14%; top: 14% }
 @media (min-width: 1024px) { .giris-sahne { display: flex } }
 
 /* ---- Takvim ---- */
@@ -476,7 +476,7 @@
 @media (min-width: 640px) { .ay-gun { min-height: 6rem; padding: 0.5rem } }
 
 /* ---- Profil ---- */
-.yil-sokak { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 0.5rem; height: 13rem; background: linear-gradient(180deg, transparent calc(100% - 1.75rem), var(--curb) calc(100% - 1.75rem), var(--curb) calc(100% - 1.5rem), transparent 0) }
+.yil-sokak { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 0.5rem; height: 13rem; background: linear-gradient(180deg, transparent calc(100% - 1.75rem), var(--curb) calc(100% - 1.75rem), var(--curb) calc(100% - 1.5rem), transparent 0) }
 @media (max-width: 639px) { .yil-sokak { gap: 0 0.1875rem } }
 .yil-sokak li { display: grid; grid-template-rows: 1.375rem minmax(0, 1fr) 1.75rem; justify-items: center; align-items: end }
 .ay-bina {
@@ -502,8 +502,6 @@
 .yildizlar, .kuslar { mask-image: linear-gradient(180deg, transparent 3.75rem, #000 5.5rem) }
 .ufuk-bas .gok-isik, .acikhava .gok-isik { right: max(1rem, calc(50% - 44rem)); top: 4.5rem }
 @media (max-width: 1400px) { .ufuk-bas .gok-isik, .acikhava .gok-isik { display: none } }
-@media (max-width: 1023px) { .ay-bina { width: 33px } }
-@media (max-width: 639px) { .ay-bina { width: 19px } }
 .duyuru .b1, .duyuru .b3 { display: none }
 .lamba::before { background: light-dark(var(--lamp), var(--lit-1)) }
 .ufuk-bas .b2, .kunye .b2, .acikhava .b2, .duyuru .b2 { left: 68%; top: 5.5rem }
@@ -513,4 +511,11 @@
   .mahalle-alan > .panel { grid-template-columns: minmax(0, 1fr) }
   .mahalle-alan > .panel .panel-gorsel, .mahalle-alan > .panel .edge { display: none }
   .mahalle-alan > .panel .panel-eylem { margin-top: 0.5rem }
+}
+/* Binanın eni pencere sırasına tam oturur; grafik pencerede de sayfada da kendi enine göre daralır. */
+@container (max-width: 56rem) { .ay-bina { width: 33px } }
+@container (max-width: 30rem) { .ay-bina { width: 19px } }
+/* Kuş ve yıldız başlığın üstüne binmez. */
+@media (min-width: 1024px) {
+  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { mask-image: linear-gradient(180deg, transparent 3.75rem, #000 5.5rem), linear-gradient(90deg, transparent 55%, #000 66%); mask-composite: intersect }
 }

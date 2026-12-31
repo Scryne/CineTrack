@@ -16,7 +16,7 @@ const SIZES: Record<Size, string> = { md: 'h-11 px-4 text-[0.9375rem]', sm: 'h-1
 
 export const buttonClass = (variant: Variant = 'secondary', size: Size = 'md', className?: string) =>
     cn(
-        'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,filter,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,filter,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-60',
         VARIANTS[variant],
         SIZES[size],
         className
@@ -33,10 +33,12 @@ export function Button({
     children,
     type = 'button',
     disabled,
+    onClick,
     ...rest
 }: Base & { busy?: boolean } & Omit<ComponentProps<'button'>, 'children'>) {
     return (
-        <button type={type} disabled={disabled || busy} aria-busy={busy || undefined} className={buttonClass(variant, size, className)} {...rest}>
+        // Sürerken `disabled` verilmez: tarayıcı odağı düşürür, klavye kullanan yerini kaybeder.
+        <button type={type} disabled={disabled && !busy} aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={busy ? (e) => e.preventDefault() : onClick} className={buttonClass(variant, size, className)} {...rest}>
             {busy ? <Loader2 size={18} aria-hidden className="animate-spin" /> : Icon && <Icon size={18} aria-hidden />}
             {children}
         </button>

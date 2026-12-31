@@ -61,11 +61,11 @@ function ByGenre({ lib, info }: { lib: Library; info: MediaInfo }) {
         return genres.slice(0, 3).flatMap((g) => (ids.has(g.name) ? [{ name: g.name, id: ids.get(g.name)! }] : []))
     }, [lib, info])
     const { data, error, reload } = useAsync(top.length ? `turler:${top.map((t) => t.id).join('|')}` : null, async () => {
-        const [films, series] = (['film', 'dizi'] as const).map((type) => {
+        const lists = await Promise.all((['film', 'dizi'] as const).map((type) => {
             const ids = [...new Set(top.map((t) => translateGenre(t.id, type)).filter((id): id is number => id !== null))]
             return ids.length ? getByGenres(ids, type).then((r) => r.map((x) => toCard(x, type))) : Promise.resolve<CardItem[]>([])
-        })
-        return uniqueCards([...(await films), ...(await series)]).sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+        }))
+        return uniqueCards(lists.flat()).sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     })
     if (!top.length) return null
     if (error) return <ErrorState error={error} onRetry={reload} />

@@ -51,7 +51,7 @@ export function UpNextItem({ item, lib }: { item: TrackedSeries; lib: Library })
                 </p>
                 {season && <SeasonStrip season={season} className="mt-2 max-w-sm" />}
                 <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" variant="primary" icon={Check} busy={busy} disabled={!episode || loading} onClick={mark}>
+                    <Button size="sm" variant="primary" icon={Check} busy={busy || loading} disabled={!episode} onClick={mark}>
                         İzledim
                     </Button>
                     {episode && (

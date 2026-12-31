@@ -80,7 +80,7 @@ export default function TodayPage() {
                     {libError ? 'Arşivin açılamadı.' : empty ? 'Şehrin seni bekliyor. İlk bölümünü işaretle.' : ready ? <Highlight>{headline(next.length, upcoming, tracked.series.length > 0)}</Highlight> : <span className="skeleton block h-[2.1em] w-4/5" />}
                 </h1>
                 <p className="mt-3 max-w-xl max-lg:text-[0.9375rem]">
-                    Her bina bir dizi, her kat bir sezon, her pencere bir bölüm.
+                    {empty ? 'Aşağıda bu haftanın dizileri var: her bina bir dizi, her kat bir sezon, her pencere bir bölüm.' : 'Her bina bir dizi, her kat bir sezon, her pencere bir bölüm.'}
                     {empty && <span className="max-sm:hidden"> Filmler gökyüzünde birikir.</span>}
                 </p>
                 {empty && (

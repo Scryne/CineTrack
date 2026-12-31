@@ -2,7 +2,7 @@
 import { resolveMode } from "@/lib/dataMode";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addDays, ageAt, isKnownDate, noonOf, UNKNOWN_DATE, dayKey, daysFromToday, formatMinutes, hasAired, historyGroup, monthGrid, parseDay, relativeDay, startOfWeek } from "@/lib/dates";
-import { candidateSeasons, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
+import { candidateSeasons, episodeName, neighbours, nextInSeason, seriesProgress } from "@/lib/progress";
 import { genreIds, genreName, genresFor, translateGenre } from "@/lib/genres";
 import { imagePath, imageUrl } from "@/lib/images";
 import { computeStats, inYear, monthlyCounts, undatedCount } from "@/lib/stats";
@@ -272,3 +272,13 @@ describe("veri modu", () => {
         for (const v of [undefined, "", "local", "bulut"]) expect(resolveMode(v)).toBe("local");
     });
 });
+
+describe('bölüm adı', () => {
+    it('yanında zaten yazan numarayı yinelemez, adsız bölümü boş bırakır', () => {
+        expect(episodeName('1. Bölüm: Dişi Şahin')).toBe('Dişi Şahin')
+        expect(episodeName('Episode 4 - Kapı')).toBe('Kapı')
+        expect(episodeName('3. Bölüm')).toBe('')
+        expect(episodeName('Bölüm 7: ')).toBe('')
+        expect(episodeName('Ozymandias')).toBe('Ozymandias')
+    })
+})

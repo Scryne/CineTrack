@@ -28,8 +28,13 @@ export function Dialog({
 
     useLayoutEffect(() => {
         const dialog = ref.current
+        const opener = document.activeElement
         dialog?.showModal()
-        return () => dialog?.close()
+        return () => {
+            dialog?.close()
+            // Açan düğme o an kapalıysa tarayıcı odağı geri veremez; açılınca biz veririz.
+            setTimeout(() => document.activeElement === document.body && opener instanceof HTMLElement && opener.focus(), 80)
+        }
     }, [])
 
     return (
