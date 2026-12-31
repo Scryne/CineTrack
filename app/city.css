@@ -436,7 +436,7 @@
 @media (max-width: 1023px) {
   .ufuk-bas .gok-isik, .acikhava .gok-isik, .ufuk-bas .b2, .acikhava .b2 { display: none }
   .duyuru .gok-isik { top: auto; bottom: 11rem; right: 1.5rem; width: 4rem; height: 4rem }
-  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { opacity: 0.4 }
+  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { display: none }
   .pencereler { grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)) }
   .pencereler-sik { grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)) }
 }

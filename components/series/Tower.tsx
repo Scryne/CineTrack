@@ -67,6 +67,10 @@ export function Tower({ series, progress, lib }: { series: TMDBSeriesDetail; pro
     const at = seasons.findIndex((s) => s.season_number === open)
     const from = Math.max(0, Math.min(at - 4, seasons.length - FLOOR_LIMIT))
     const shown = all || seasons.length <= FLOOR_LIMIT + 2 ? seasons : seasons.slice(from, from + FLOOR_LIMIT)
+    // Üstte gizli kat varsa düğme çatının altında durur; görünen ilk kat son sezon sanılmasın.
+    const more = shown.length < seasons.length && (
+        <div className="p-3"><Button onClick={() => setAll(true)}>Bütün sezonları göster ({seasons.length})</Button></div>
+    )
     const building = progress.seasons.some((s) => s.aired < s.total)
 
     return (
@@ -103,6 +107,7 @@ export function Tower({ series, progress, lib }: { series: TMDBSeriesDetail; pro
 
             <div className={cn('kule', `mat-${hash(id, 1) % MATERIALS}`)}>
                 <div aria-hidden className={cn('kule-cati', building && 'kule-insaat')} />
+                {from > 0 && more}
                 <ol className="kule-katlar">
                     {shown.map((s) => {
                         const n = s.season_number
@@ -167,9 +172,7 @@ export function Tower({ series, progress, lib }: { series: TMDBSeriesDetail; pro
                         )
                     })}
                 </ol>
-                {shown.length < seasons.length && (
-                    <div className="p-3"><Button onClick={() => setAll(true)}>Bütün sezonları göster ({seasons.length})</Button></div>
-                )}
+                {from === 0 && more}
                 <div aria-hidden className="kule-giris"><span className="kule-kapi" /></div>
             </div>
         </section>
