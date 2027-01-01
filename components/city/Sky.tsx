@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { MAX_STARS, stars } from '@/lib/city'
+import { stars } from '@/lib/city'
 import { cn } from '@/lib/utils'
 
 /**
@@ -31,6 +31,3 @@ export const Sky = memo(function Sky({ films = 0, className }: { films?: number;
         </div>
     )
 })
-
-export const skyNote = (films: number) =>
-    films > MAX_STARS ? `Gökte son ${MAX_STARS} filmin` : films > 0 ? `Gökte izlediğin ${films.toLocaleString('tr-TR')} film` : null

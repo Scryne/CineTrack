@@ -12,25 +12,37 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Row, RowItem } from '@/components/ui/Row'
 import { describeError } from '@/lib/errors'
 import { TmdbError } from '@/lib/tmdb'
+import { imagePath } from '@/lib/images'
 import { cn } from '@/lib/utils'
 import { formatScore } from './Marks'
-import { Sky } from '@/components/city/Sky'
 import { Poster, Still } from './Poster'
 
 export const MetaLine = ({ parts }: { parts: (string | null | undefined | false)[] }) => (
     <p className="mt-3 tabular-nums">{parts.filter(Boolean).join(' · ')}</p>
 )
 
-/** Yapım künyesinin başı: büyük baskı ve yanında bilgiler. */
-export function DetailHead({ item, original, tagline, children }: { item: MediaRef; original?: string; tagline?: string | null; children: ReactNode }) {
+/** Yapımın kendi sahnesi. Üstüne örtü konmaz; kenarları zemine doğru saydamlaşır, yazı onun dışında kalır. */
+export function Scene({ path }: { path: string | null | undefined }) {
+    const [failed, setFailed] = useState<string | null>(null)
+    const src = imagePath(path)
+    if (!src || failed === src) return null
+    return (
+        <div aria-hidden className="kunye-sahne">
+            <Image src={src} alt="" fill sizes="(min-width: 1280px) 50vw, 100vw" preload onError={() => setFailed(src)} className="object-cover" />
+        </div>
+    )
+}
+
+/** Yapım künyesinin başı: sahne, büyük baskı ve yanında bilgiler. */
+export function DetailHead({ item, scene, original, tagline, children }: { item: MediaRef; scene?: string | null; original?: string; tagline?: string | null; children: ReactNode }) {
     return (
         <div className="kunye">
-            <Sky />
+            <Scene path={scene} />
             <div className="page">
                 <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12">
                     <Poster path={item.posterPath} title={item.title} sizes="(min-width: 1024px) 256px, (min-width: 640px) 208px, 120px" priority className="self-start shadow-window sm:row-span-2" />
-                    <HeadTitle title={item.title} original={original} tagline={tagline} className="self-end sm:self-start" />
-                    <div className="col-span-2 min-w-0 sm:col-span-1 sm:-mt-2">{children}</div>
+                    <HeadTitle title={item.title} original={original} tagline={tagline} className="self-end sm:self-start xl:max-w-[34rem]" />
+                    <div className="col-span-2 min-w-0 sm:col-span-1 sm:-mt-2 xl:max-w-[34rem]">{children}</div>
                 </div>
             </div>
         </div>

@@ -37,7 +37,7 @@ export function SeriesDetail({ id }: { id: string }) {
 
     return (
         <>
-            <DetailHead item={item} original={series.original_name}>
+            <DetailHead item={item} scene={series.backdrop_path} original={series.original_name}>
                 <MetaLine parts={['Dizi', yearOf(series.first_air_date), seriesStatus(series.status), series.genres.map(genreName).join(', ')]} />
                 <Scores average={series.vote_average} votes={series.vote_count} imdbId={ids?.imdb_id} />
                 {next && nextDate && (

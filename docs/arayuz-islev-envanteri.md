@@ -239,15 +239,15 @@ Her satır gerçek tarayıcıda çalıştırıldı: **Y** yerel mod, **S** Supab
 | D8 | Boş durum paneli | Y |
 | T1–T8 | Yedi pencereli hafta, pencere pencere ay, yakında; Türkiye tarihi olmayan filmde "ana tarih" notu | Y S |
 | H1 | Takvimde pencere, profilde panel; aynı kayıt | Y S |
-| C1–C8 | Aynı sayfa, ufuk başlığıyla | Y S |
-| E1–E6 | Aynı sayfa, ufuk başlığıyla | Y S |
+| C1–C8 | Aynı sayfa, kısa başlıkla | Y S |
+| E1–E6 | Aynı sayfa, kısa başlıkla | Y S |
 | O1–O5 | Aynı sayfa; rastgele öneri ve arkadaş listesi panelde | Y S |
 | F1–F10 | Açık hava sineması: perde, koltuklarla puan, vitrinlerde konu ve sağlayıcılar, kemerli oyuncular | Y S |
 | S1–S7 | Dizinin binası: katlar, pencereler, seçili bölüm paneli; altında vitrinler | Y S |
-| Z1–Z5 | Gök bandı ve bölüm panelleri; "Sezonu tamamla / sıfırla" yerine "Sezonu izledim / izlemedim"; izlenmemiş sahne kapalı, anahtarla açılır | Y S |
-| P1–P3 | Kemerli portre, gök bandı; ek olarak "Arşivinde N yapımı var" | Y S |
+| Z1–Z5 | Dizinin sahnesi ve bölüm panelleri; "Sezonu tamamla / sıfırla" yerine "Sezonu izledim / izlemedim"; izlenmemiş sahne kapalı, anahtarla açılır | Y S |
+| P1–P3 | Kemerli portre; ek olarak "Arşivinde N yapımı var" ve her yapımda doğrudan "izle" bağlantısı | Y S |
 | G1–G3 | Gün gün paneller | Y S |
-| R1–R7 | Ufukta ad ve simge, sayılar, on iki binalı yıl, türler, yıl özeti, paylaşım kartında kullanıcının kendi sokağı | Y S |
+| R1–R7 | Başlıkta ad ve simge, sayılar, son izlenenler, on iki binalı yıl, türler, yıl özeti, paylaşım kartında kullanıcının kendi sokağı | Y S |
 | R8 | Değişmedi (tarayıcı izin verince görünür) | kod |
 | R9, R11 | Verilerin bölümü, bozuk depo uyarısı | Y |
 | R10 | Çıkış yap | S |

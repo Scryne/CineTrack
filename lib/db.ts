@@ -325,23 +325,6 @@ async function upsertEpisodesChunked(rows: EpisodeInsert[]) {
     }
 }
 
-/** Bir sezonun belirtilen bölümlerini izlendi olarak işaretler. */
-export async function markSeasonEpisodesWatched(
-    seriesId: string,
-    seasonNumber: number,
-    episodes: number[]
-) {
-    const user = await getAuthUser()
-    if (!user) return
-
-    await upsertEpisodesChunked(episodes.map(ep => ({
-        user_id: user.id,
-        series_id: seriesId,
-        season_number: seasonNumber,
-        episode_number: ep,
-    })))
-}
-
 /** Dizinin verilen sezonlarındaki tüm bölümleri izlendi olarak işaretler. */
 export async function markAllSeriesEpisodesWatched(
     seriesId: string,
@@ -701,22 +684,6 @@ export async function clearAllProgress() {
 }
 
 // ============ ETİKETLER ============
-
-export async function getTags(tmdbId: string, type: "film" | "dizi") {
-    const supabase = createClient();
-    const user = await getAuthUser();
-    if (!user) return [];
-
-    const { data, error } = await supabase
-        .from('tags')
-        .select('tag')
-        .eq('user_id', user.id)
-        .eq('tmdb_id', tmdbId)
-        .eq('type', type);
-
-    if (error) throw error;
-    return data?.map(d => d.tag) || [];
-}
 
 export async function addTag(tmdbId: string, type: "film" | "dizi", tag: string) {
     const supabase = createClient();

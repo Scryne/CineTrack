@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { CloudOff, RotateCw } from 'lucide-react'
 import { describeError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-import { Sky } from '@/components/city/Sky'
 import { Button } from './Button'
 
 export function EmptyState({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
@@ -64,9 +63,8 @@ export function PosterSkeletons({ count = 6, className }: { count?: number; clas
 export const PageLoading = ({ label = 'Yükleniyor' }: { label?: string }) => (
     <div className="page" role="status">
         <span className="sr-only">{label}</span>
-        <div aria-hidden className="ufuk-bas">
-            <Sky />
-            <div className="page"><span className="block h-[4.5rem]" /></div>
+        <div aria-hidden className="bant">
+            <div className="page"><span className="skeleton block h-9 w-72 max-w-full" /><span className="skeleton mt-2 block h-5 w-56 max-w-full" /></div>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">
             <PosterSkeletons count={12} />

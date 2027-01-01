@@ -10,7 +10,7 @@ const VARIANTS: Record<Variant, string> = {
     primary: 'bg-mark text-on-mark hover:brightness-110',
     secondary: 'bg-well text-ink hover:bg-line',
     quiet: 'text-ink-soft hover:bg-well hover:text-ink',
-    marked: 'bg-well text-mark ring-1 ring-inset ring-mark hover:bg-line',
+    marked: 'bg-sheet text-mark ring-1 ring-inset ring-mark hover:bg-line',
 }
 const SIZES: Record<Size, string> = { md: 'h-11 px-4 text-[0.9375rem]', sm: 'h-11 px-3.5 text-[0.9375rem]' }
 

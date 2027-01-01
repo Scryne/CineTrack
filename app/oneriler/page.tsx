@@ -50,7 +50,7 @@ export default function RecommendationsPage() {
 const LoadingRow = ({ title }: { title: string }) => (
     <section aria-label={title} aria-busy>
         <h2 className="mb-4 text-title">{title}</h2>
-        <div className="flex gap-4 overflow-hidden"><PosterSkeletons count={7} className="w-[8.5rem] shrink-0 sm:w-[10rem]" /></div>
+        <div className="flex gap-4 overflow-hidden"><PosterSkeletons count={7} className="w-[8.5rem] shrink-0 sm:w-[10rem] lg:w-[11.25rem]" /></div>
     </section>
 )
 
@@ -74,7 +74,7 @@ function ByGenre({ lib, info }: { lib: Library; info: MediaInfo }) {
     if (!items.length) return null
     return (
         <Row title="Sevdiğin türlerden" note={`En çok izlediklerin: ${top.map((t) => t.name.toLocaleLowerCase('tr')).join(', ')}`}>
-            {items.map((i) => <RowItem key={mediaKey(i.type, i.id)}><PosterCard item={i} showType sizes="170px" /></RowItem>)}
+            {items.map((i) => <RowItem key={mediaKey(i.type, i.id)}><PosterCard item={i} showType sizes="180px" /></RowItem>)}
         </Row>
     )
 }
@@ -88,7 +88,7 @@ function Similar({ source, lib }: { source: Library['watched'][number]; lib: Lib
     if (!items.length) return null
     return (
         <Row title={title}>
-            {items.map((i) => <RowItem key={i.id}><PosterCard item={i} sizes="170px" /></RowItem>)}
+            {items.map((i) => <RowItem key={i.id}><PosterCard item={i} sizes="180px" /></RowItem>)}
         </Row>
     )
 }

@@ -129,9 +129,9 @@ function Week({ lib, releases }: { lib: Library; releases: Release[] }) {
             ) : (
                 <Row title="Dünyada bugün yayında" note="Takip etmediklerin de dahil">
                     {airing.data ? (
-                        airing.data.map((s) => <RowItem key={s.id}><PosterCard item={toCard(s, 'dizi')} sizes="170px" /></RowItem>)
+                        airing.data.map((s) => <RowItem key={s.id}><PosterCard item={toCard(s, 'dizi')} sizes="180px" /></RowItem>)
                     ) : (
-                        <li className="flex gap-4"><PosterSkeletons count={7} className="w-[8.5rem] sm:w-[10rem]" /></li>
+                        <li className="flex gap-4"><PosterSkeletons count={7} className="w-[8.5rem] sm:w-[10rem] lg:w-[11.25rem]" /></li>
                     )}
                 </Row>
             )}
@@ -280,10 +280,10 @@ function Upcoming({ lib, releases }: { lib: Library; releases: Release[] }) {
                 <Row title="Vizyona girecek filmler" note="Gün, Türkiye vizyon tarihidir; belli değilse filmin ana tarihi yazılır ve belirtilir">
                     {upcoming ? (
                         upcoming.map((f) => (
-                            <RowItem key={f.id}><PosterCard item={toCard(f, 'film')} note={`${formatDate(f.day)}${f.local ? '' : `, ${MAIN_DATE}`}`} sizes="170px" /></RowItem>
+                            <RowItem key={f.id}><PosterCard item={toCard(f, 'film')} note={`${formatDate(f.day)}${f.local ? '' : `, ${MAIN_DATE}`}`} sizes="180px" /></RowItem>
                         ))
                     ) : (
-                        <li className="flex gap-4"><PosterSkeletons count={7} className="w-[8.5rem] sm:w-[10rem]" /></li>
+                        <li className="flex gap-4"><PosterSkeletons count={7} className="w-[8.5rem] sm:w-[10rem] lg:w-[11.25rem]" /></li>
                     )}
                 </Row>
             )}

@@ -6,7 +6,6 @@ import type { CardItem } from '@/lib/cards'
 import { useAsync } from '@/hooks/useAsync'
 import { mediaKey, type Library } from '@/lib/library'
 import { useLibrary } from '@/hooks/useLibrary'
-import { Sky } from '@/components/city/Sky'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
@@ -60,7 +59,6 @@ export function PersonDetail({ id }: { id: string }) {
     return (
         <>
         <div className="kunye">
-            <Sky />
             <div className="page">
             <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-rows-[auto_1fr] sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12">
                 <Poster path={person.profile_path} title={person.name} sizes="(min-width: 640px) 256px, 120px" priority className="kemer self-start shadow-window sm:row-span-2" />
@@ -93,11 +91,12 @@ export function PersonDetail({ id }: { id: string }) {
                     onChange={(v) => { setTab(v); setCount(PAGE) }}
                 >
                     <div className="pt-6">
+                        <h2 className="sr-only">{active === 'film' ? 'Filmler' : 'Diziler'}</h2>
                         {items.length ? (
                             <PosterGrid>
                                 {items.slice(0, count).map((c) => (
                                     <li key={c.id}>
-                                        <PosterCard item={c} note={[c.year ?? 'Tarihi yok', c.roles.join(', ')].filter(Boolean).join(' · ')} />
+                                        <PosterCard play item={c} note={[c.year ?? 'Tarihi yok', c.roles.join(', ')].filter(Boolean).join(' · ')} />
                                     </li>
                                 ))}
                             </PosterGrid>

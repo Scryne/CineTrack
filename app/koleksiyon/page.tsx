@@ -124,6 +124,7 @@ function Shelf({ tab, lib }: { tab: 'liste' | 'izlenen'; lib: Library }) {
             </div>
             {rows.length ? (
                 <>
+                    <h2 className="sr-only">Yapımlar</h2>
                     <PosterGrid>
                         {rows.slice(0, count).map((i) => (
                             <li key={mediaKey(i.type, i.id)}><PosterCard item={i} note={(i.at && formatDate(i.at)) || undefined} /></li>

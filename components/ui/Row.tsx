@@ -67,6 +67,6 @@ export function Row({ title, note, href, hrefLabel = 'Tümü', children }: {
     )
 }
 
-export const RowItem = ({ children, className = 'w-[8.5rem] sm:w-[10rem]' }: { children: ReactNode; className?: string }) => (
+export const RowItem = ({ children, className = 'w-[8.5rem] sm:w-[10rem] lg:w-[11.25rem]' }: { children: ReactNode; className?: string }) => (
     <li className={`shrink-0 snap-start ${className}`}>{children}</li>
 )

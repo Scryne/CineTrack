@@ -8,11 +8,10 @@ import { getSeasonDetail, getSeriesDetail, type TMDBEpisode } from '@/lib/tmdb'
 import { useAsync } from '@/hooks/useAsync'
 import { useLibrary } from '@/hooks/useLibrary'
 import { cn } from '@/lib/utils'
-import { Sky } from '@/components/city/Sky'
 import { Switch } from '@/components/ui/Tabs'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { DetailFallback } from '@/components/media/Detail'
+import { DetailFallback, Scene } from '@/components/media/Detail'
 import { Poster, Still } from '@/components/media/Poster'
 import { formatScore } from '@/components/media/Marks'
 import { celebrate } from '@/lib/celebrate'
@@ -57,13 +56,13 @@ export function SeasonDetail({ id, number }: { id: string; number: number }) {
     return (
         <>
         <div className="kunye">
-            <Sky />
+            <Scene path={series.backdrop_path} />
             <div className="page">
             <Link href={`/dizi/${id}`} className="-ml-1 inline-flex min-h-11 items-center gap-1 font-semibold hover:underline">
                 <ChevronLeft size={18} aria-hidden /> {series.name}
             </Link>
             <div className="mt-2 flex gap-5 sm:gap-8">
-                <Poster path={season.poster_path ?? series.poster_path} title={season.name} sizes="160px" priority className="w-24 shrink-0 self-start sm:w-40" />
+                <Poster path={season.poster_path ?? series.poster_path} title={season.name} sizes="160px" priority className="w-24 shrink-0 self-start shadow-window sm:w-40" />
                 <div className="min-w-0 flex-1">
                     <h1 className="display">{season.name}</h1>
                     <p className="mt-2 tabular-nums">
@@ -85,7 +84,7 @@ export function SeasonDetail({ id, number }: { id: string; number: number }) {
                         </Button>
                         {watched > 0 && <Button icon={RotateCcw} disabled={busy !== null} onClick={() => setResetting(true)}>Sezonu izlemedim</Button>}
                     </div>
-                    {season.overview && <p className="mt-5 hidden max-w-prose sm:block">{season.overview}</p>}
+                    {season.overview && <p className="mt-5 hidden max-w-[34rem] sm:block">{season.overview}</p>}
                 </div>
             </div>
             {season.overview && <p className="mt-5 sm:hidden">{season.overview}</p>}

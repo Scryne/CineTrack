@@ -78,7 +78,7 @@ Karakter: akşam çöken bir sokak kadar sıcak ve davetkâr, bir takip aracı k
 
 - `mark` izlenenin rengidir: yanan pencere, izlendi işareti, birincil düğme. Başka bir şey için kullanılmaz.
 - `next` yalnız sıradaki bölümün penceresini gösterir.
-- Gökyüzü geçişi (`sky-top` → `sky-horizon`) sahnelerde ve sayfa başlarında kullanılır; kart ve düğmede geçiş yoktur.
+- Gökyüzü geçişi (`sky-top` → `sky-horizon`) sahnelerde kullanılır, sayfa başında yalnız `sky-top` zemine iner; kart ve düğmede geçiş yoktur.
 - Bina duvarları sekiz sabit malzemedendir (`.mat-0` … `.mat-7`, `app/city.css`). Renk dizinin kimliğinden seçilir, afişten alınmaz: afiş rengi komşu binaları çamurlaştırıyordu. Afişler renkli kalır, onların yanındaki yüzey düzdür.
 - Işıksız pencere duvardan koyudur, yayınlanmamış bölüm yalnız kesik çizgidir. Üç durum renksiz bakışta da ayrılır.
 
@@ -122,7 +122,9 @@ Tek aile Urbanist: yuvarlak ve geometrik, tabela harfini andırır, Türkçe har
 - Bugün: gökyüzü sahnesi, solda durum cümlesi, sağda sıradaki bölüm paneli, altta kayan sokak. Telefonda sıra cümle, panel, sokaktır; panelin iki düğmesi ilk ekranda alt menünün üstünde kalır.
 - Dizilerim: mahalleler alt alta sokaklara bölünür ve üç uzaklıktan görülür; aynı veri her zaman liste olarak da açılır.
 - Dizi sayfası: solda panel, sağda binanın kendisi. Bir kat açıktır, ötekiler ince şerittir.
-- Öteki sayfalar kısa bir ufukla başlar: gökyüzü ve kullanıcının gerçek dizilerinin silueti. Altındaki içerik düz zemindedir.
+- Şehir yalnız Bugün ve Dizilerim sayfalarındadır. Öteki sayfalar resim taşımayan kısa bir gök bandıyla başlar; afişler ilk ekrana girer.
+- Dizi ve sezon sayfasının başında dizinin kendi sahnesi durur: geniş ekranda yazı sütununun (34rem) sağında, dar ekranda üstte. Kenarları zemine saydamlaşır, üst çubuğun altından başlar.
+- Afiş ürünün asıl görselidir: ızgarada en az 11rem, satırda 11.25rem (geniş ekran).
 - Bina boyu bölüm sayısının logaritmasıyla uzar ve tavanda durur; dev dizinin pencereleri küçülür, komşularını ezmez.
 
 ## Elevation & Depth

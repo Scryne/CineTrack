@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { Compass } from 'lucide-react'
 import { addDays, formatFull, parseDay, relativeDay, startOfDay, startOfWeek } from '@/lib/dates'
 import type { Library } from '@/lib/library'
@@ -126,8 +126,9 @@ export default function TodayPage() {
                         <ul className="grid gap-4 lg:grid-cols-2">{films.map((f) => <ResumeFilm key={f.tmdbId} item={f} />)}</ul>
                     </section>
                 )}
-                {lib && !empty && (tracked.loading ? <div className="skeleton h-52 rounded-panel" /> : <TimeStrip lib={lib} series={tracked.series} releases={releases} loading={releasesLoading} />)}
-                <Discovery lib={lib} />
+                <Discovery lib={lib}>
+                    {lib && !empty && (tracked.loading ? <div className="skeleton h-52 rounded-panel" /> : <TimeStrip lib={lib} series={tracked.series} releases={releases} loading={releasesLoading} />)}
+                </Discovery>
             </div>
         </>
     )
@@ -138,7 +139,8 @@ function inProgress(series: TrackedSeries[], lib: Library) {
     return series.filter((s) => s.progress.remaining > 0 && (s.progress.watched > 0 || lib.progress.some((p) => p.type === 'dizi' && p.tmdbId === s.id)))
 }
 
-function Discovery({ lib }: { lib: Library | null }) {
+/** Keşif satırları. `children` (zaman şeridi) haftanın filmlerinden sonra gelir; öneriler gelmese de görünür. */
+function Discovery({ lib, children }: { lib: Library | null; children: ReactNode }) {
     const films = useAsync('trend:film', getTrendingMovies)
     const series = useAsync('trend:dizi', getTrendingSeries)
     const seedKey = lib ? `sana:${lib.ratings.length}:${lib.watched.length}` : null
@@ -146,11 +148,12 @@ function Discovery({ lib }: { lib: Library | null }) {
     const personal = picks.data ?? picks.previous ?? []
 
     if (films.error && series.error) {
-        return <ErrorState error={films.error} onRetry={() => { films.reload(); series.reload() }} />
+        return <>{children}<ErrorState error={films.error} onRetry={() => { films.reload(); series.reload() }} /></>
     }
     return (
         <>
             {films.data && <WeeklyFive films={films.data.filter((f) => f.backdrop_path && f.poster_path).slice(0, 5)} />}
+            {children}
             {personal.length > 0 && <CardRow title="Sana özel" note="Yüksek puan verdiklerine ve son izlediklerine göre" href="/oneriler" items={personal} />}
             <TrendRow title="Bu hafta filmlerde" href="/kesif?type=film" query={films} />
             <TrendRow title="Bu hafta dizilerde" href="/kesif?type=dizi" query={series} />
@@ -163,7 +166,7 @@ function CardRow({ title, note, href, items }: { title: string; note?: string; h
     return (
         <Row title={title} note={note} href={href}>
             {items.map((i) => (
-                <RowItem key={`${i.type}${i.id}`}><PosterCard item={i} sizes="170px" /></RowItem>
+                <RowItem key={`${i.type}${i.id}`}><PosterCard item={i} sizes="180px" /></RowItem>
             ))}
         </Row>
     )
@@ -178,7 +181,7 @@ function TrendRow({ title, href, query }: {
     return (
         <section aria-label={title}>
             <h2 className="mb-4 text-title">{title}</h2>
-            {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : <div className="flex gap-4 overflow-hidden"><PosterSkeletons count={7} className="w-[8.5rem] shrink-0 sm:w-[10rem]" /></div>}
+            {query.error ? <ErrorState error={query.error} onRetry={query.reload} /> : <div className="flex gap-4 overflow-hidden"><PosterSkeletons count={7} className="w-[8.5rem] shrink-0 sm:w-[10rem] lg:w-[11.25rem]" /></div>}
         </section>
     )
 }

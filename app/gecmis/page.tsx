@@ -84,8 +84,8 @@ function HistoryRow({ item: p, lib, dated }: { item: WatchProgress; lib: Library
         : lib.episodesBySeries.get(p.tmdbId)?.some((e) => e.seasonNumber === p.season && e.episodeNumber === p.episode)
     return (
         <li className="flex items-center gap-4 py-3.5">
-            <Link href={`/${p.type}/${p.tmdbId}`} aria-label={p.title} className="relative w-14 shrink-0">
-                <Poster path={p.posterPath} title={p.title} sizes="56px" />
+            <Link href={`/${p.type}/${p.tmdbId}`} aria-label={p.title} className="relative w-16 shrink-0 sm:w-20">
+                <Poster path={p.posterPath} title={p.title} sizes="80px" />
                 {seen && <WatchedMark className="absolute -bottom-1.5 -right-1.5 size-6" />}
             </Link>
             <div className="min-w-0 flex-1">

@@ -244,20 +244,11 @@
   .p-kivilcim { display: none }
 }
 
-/* ---- Sayfa başındaki ufuk ---- */
-.ufuk-bas {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: -4rem calc(50% - 50vw) 1.5rem;
-  padding: 6rem 0 5.5rem;
-  border-bottom: 6px solid var(--curb);
-}
-.ufuk-bas > .gok, .ufuk-bas > .ufuk { z-index: -1 }
-.ufuk-bas .gok-isik { right: 14%; top: 18%; width: 6rem; height: 6rem }
-@media (min-width: 1024px) {
-  .ufuk-bas { padding: 7rem 0 8.5rem; margin-bottom: 2rem }
-}
+/* ---- Sayfa başı: kısa gökyüzü bandı ---- */
+.bant, .kunye { background: linear-gradient(180deg, var(--sky-0), rgb(var(--paper))) }
+.bant { margin: -4rem calc(50% - 50vw) 1.25rem; padding: 5rem 0 0.5rem }
+.bant .display { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.12 }
+@media (min-width: 1024px) { .bant { padding-top: 6rem } }
 
 /* ---- Üst çubuk: sahnenin üstünde saydam, kayınca zemin alır ---- */
 .ust { transition: background-color 180ms ease, box-shadow 180ms ease }
@@ -284,10 +275,26 @@
 }
 
 /* ---- Dizi sayfası: binanın içi ---- */
-.kunye { position: relative; isolation: isolate; overflow: hidden; margin-top: -4rem; padding: 6rem 0 3rem; border-bottom: 6px solid var(--curb) }
-.kunye > .gok { z-index: -1 }
-.kunye .gok-isik { right: 6%; top: 5rem }
-@media (min-width: 1024px) { .kunye { padding: 7rem 0 4rem } }
+.kunye { position: relative; isolation: isolate; overflow: hidden; margin-top: -4rem; padding: 5.5rem 0 0 }
+.kunye-sahne > img { object-position: 50% 25% }
+.kunye-sahne { position: absolute; z-index: -1; inset: 3.5rem 0 auto; height: 10.5rem; mask-image: linear-gradient(180deg, transparent, #000 2.5rem, #000 5rem, transparent 10rem) }
+.kunye:has(.kunye-sahne) { padding-top: 11.5rem }
+@media (min-width: 640px) {
+  .kunye-sahne { height: 16rem; mask-image: linear-gradient(180deg, transparent, #000 3rem, #000 9rem, transparent 15rem) }
+  .kunye:has(.kunye-sahne) { padding-top: 18rem }
+}
+@media (min-width: 1024px) { .kunye { padding-top: 7rem } }
+@media (min-width: 1280px) {
+  /* Sahne yazının bittiği yerden başlar: sütun 34rem, sahne onun sağı. */
+  .kunye:has(.kunye-sahne) { padding-top: 7rem; min-height: 34rem }
+  .kunye-sahne {
+    inset: 3.5rem 0 0 calc(50% + 14rem);
+    height: auto;
+    max-height: 32rem;
+    mask-image: linear-gradient(180deg, transparent, #000 4rem, #000 68%, transparent), linear-gradient(90deg, transparent, #000 9rem);
+    mask-composite: intersect;
+  }
+}
 
 .kule-alan { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) }
 @media (min-width: 1024px) {
@@ -432,11 +439,10 @@
 .kat-serit > span { height: 1rem; border-radius: 3px 3px 1px 1px }
 
 /* Metnin arkası boş kalır: başlıklı bantlarda bulut ve gök cismi yazıya binmez. */
-.ufuk-bas .b1, .ufuk-bas .b3, .kunye .b1, .kunye .b3, .acikhava .b1, .acikhava .b3 { display: none }
+.acikhava .b1, .acikhava .b3 { display: none }
 @media (max-width: 1023px) {
-  .ufuk-bas .gok-isik, .acikhava .gok-isik, .ufuk-bas .b2, .acikhava .b2 { display: none }
+  .acikhava .gok-isik, .acikhava .b2 { display: none }
   .duyuru .gok-isik { top: auto; bottom: 11rem; right: 1.5rem; width: 4rem; height: 4rem }
-  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { display: none }
   .pencereler { grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr)) }
   .pencereler-sik { grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)) }
 }
@@ -501,11 +507,11 @@
 
 /* Gök cismi yazıya ve düğmeye binmez; yıldızlar üst çubuğun altından başlar. */
 .yildizlar, .kuslar { mask-image: linear-gradient(180deg, transparent 3.75rem, #000 5.5rem) }
-.ufuk-bas .gok-isik, .acikhava .gok-isik { right: max(1rem, calc(50% - 44rem)); top: 4.5rem }
-@media (max-width: 1400px) { .ufuk-bas .gok-isik, .acikhava .gok-isik { display: none } }
+.acikhava .gok-isik { right: max(1rem, calc(50% - 44rem)); top: 4.5rem }
+@media (max-width: 1400px) { .acikhava .gok-isik { display: none } }
 .duyuru .b1, .duyuru .b3 { display: none }
 .lamba::before { background: light-dark(var(--lamp), var(--lit-1)) }
-.ufuk-bas .b2, .kunye .b2, .acikhava .b2, .duyuru .b2 { left: 68%; top: 5.5rem }
+.acikhava .b2, .duyuru .b2 { left: 68%; top: 5.5rem }
 .hafta:not(:has(.gun-dolu)) .gun { min-height: 0 }
 @media (max-width: 1023px) {
   /* Telefonda mahalle panelin arkasında kalmasın: panel afişsiz ve alçak. */
@@ -516,7 +522,3 @@
 /* Binanın eni pencere sırasına tam oturur; grafik pencerede de sayfada da kendi enine göre daralır. */
 @container (max-width: 56rem) { .ay-bina { width: 33px } }
 @container (max-width: 30rem) { .ay-bina { width: 19px } }
-/* Kuş ve yıldız başlığın üstüne binmez. */
-@media (min-width: 1024px) {
-  .ufuk-bas .yildizlar, .ufuk-bas .kuslar { mask-image: linear-gradient(180deg, transparent 3.75rem, #000 5.5rem), linear-gradient(90deg, transparent 55%, #000 66%); mask-composite: intersect }
-}

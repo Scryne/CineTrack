@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Bookmark, Check } from 'lucide-react'
+import { Bookmark, Check, Play } from 'lucide-react'
 import type { MediaRef } from '@/types'
 import { toggleWatched, toggleWatchlist } from '@/lib/actions'
 import { mediaHref, toCard, type CardItem } from '@/lib/cards'
@@ -49,12 +49,14 @@ export function QuickActions({ item, className = '-ml-2.5' }: { item: MediaRef; 
     )
 }
 
-export function PosterCard({ item, note, sizes = '(min-width: 1024px) 190px, (min-width: 640px) 24vw, 46vw', priority, showType = false }: {
+export function PosterCard({ item, note, sizes = '(min-width: 1024px) 205px, (min-width: 640px) 24vw, 46vw', priority, showType = false, play = false }: {
     item: CardItem
     note?: string
     sizes?: string
     priority?: boolean
     showType?: boolean
+    /** Oynatıcıya doğrudan bağlantı (kişi sayfası). */
+    play?: boolean
 }) {
     const { data: lib } = useLibrary()
     const key = mediaKey(item.type, item.id)
@@ -72,7 +74,14 @@ export function PosterCard({ item, note, sizes = '(min-width: 1024px) 190px, (mi
             </Link>
             <p className="edge mt-0.5 line-clamp-2 min-h-[1.35em]">{note ?? meta}</p>
             <div className="flex h-11 items-center justify-between">
-                <QuickActions item={item} />
+                <span className="flex">
+                    <QuickActions item={item} />
+                    {play && (
+                        <Link href={item.type === 'film' ? `/izle/film/${item.id}` : `/izle/dizi/${item.id}/1/1`} aria-label={`${item.title}: izle`} title="İzle" className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-mute transition-colors hover:bg-well hover:text-ink">
+                            <Play size={18} aria-hidden />
+                        </Link>
+                    )}
+                </span>
                 {rating && <RatingMark value={rating} />}
             </div>
         </article>
@@ -80,5 +89,5 @@ export function PosterCard({ item, note, sizes = '(min-width: 1024px) 190px, (mi
 }
 
 export const PosterGrid = ({ children }: { children: React.ReactNode }) => (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] lg:gap-x-5">{children}</ul>
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] lg:gap-x-5">{children}</ul>
 )

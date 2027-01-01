@@ -24,9 +24,9 @@ import { LocalData } from '@/components/profil/LocalData'
 import { ShareCard } from '@/components/profil/ShareCard'
 import { YearReview } from '@/components/profil/YearReview'
 import { MONTHS, YearStreet } from '@/components/profil/YearStreet'
-import { Horizon } from '@/components/city/Horizon'
 import { planBuilding } from '@/lib/city'
 import { CARD_BUILDING } from '@/lib/shareCard'
+import { Band } from '@/components/ui/PageHead'
 import { useTracked, type TrackedSeries } from '@/hooks/useTracked'
 import { ReminderSettings } from '@/components/takvim/ReminderSettings'
 import { Button } from '@/components/ui/Button'
@@ -81,7 +81,7 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
 
     return (
         <div className="page">
-            <Horizon>
+            <Band>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
                 <span className="flex size-20 shrink-0 items-center justify-center rounded-panel bg-sheet text-ink shadow-window max-sm:size-16"><Avatar size={36} aria-label={avatarOf(avatar).label} /></span>
                 <div className="min-w-0 flex-1">
@@ -96,18 +96,10 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
                 </div>
                 {nothing && <p className="w-full text-sm">Paylaşım kartı ve yıl özeti, ilk filmini ya da bölümünü işaretleyince açılır.</p>}
             </div>
-            </Horizon>
+            </Band>
             <CorruptNotice className="mb-8" />
             <div className="flex flex-col gap-14">
                 <Numbers stats={stats} hours={hours} average={average} ratings={lib.ratings.length} loading={loading} />
-                <ThisYear lib={lib} />
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <Genres stats={stats} />
-                    <section aria-labelledby="hatirlatici" className="rounded-panel bg-sheet p-5 shadow-print sm:p-6">
-                        <h2 id="hatirlatici" className="mb-4 text-title">Hatırlatıcı</h2>
-                        <ReminderSettings />
-                    </section>
-                </div>
                 {lib.watched.length > 0 && (
                     <Row title="Son izlediklerin" href="/koleksiyon?sekme=izlenen">
                         {lib.watched.slice(0, 8).map((w) => (
@@ -120,6 +112,14 @@ function Profile({ lib, info, loading }: { lib: Library; info: NonNullable<Retur
                         ))}
                     </Row>
                 )}
+                <ThisYear lib={lib} />
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <Genres stats={stats} />
+                    <section aria-labelledby="hatirlatici" className="rounded-panel bg-sheet p-5 shadow-print sm:p-6">
+                        <h2 id="hatirlatici" className="mb-4 text-title">Hatırlatıcı</h2>
+                        <ReminderSettings />
+                    </section>
+                </div>
                 {isLocalMode ? <LocalData /> : <SignOut />}
             </div>
             {open === 'edit' && <EditProfile name={name} avatar={avatar} onClose={() => setOpen(null)} onSaved={setLocal} />}
